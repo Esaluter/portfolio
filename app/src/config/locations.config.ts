@@ -1,0 +1,105 @@
+import type { InteractionVisualConfig, ObjectAssetKey, SceneConfig } from './types';
+import { worldEffectsConfig } from './worldEffects.config';
+
+const visual=(assetKey:ObjectAssetKey|undefined,width=70,height=64,extra:Partial<InteractionVisualConfig>={}):InteractionVisualConfig=>({assetKey,width,height,scale:1,anchorX:.5,anchorY:1,...extra});
+
+export const locationsConfig: Record<string, SceneConfig> = {
+  'green-valley': {
+    id:'green-valley',titleKey:'place.valley',width:2400,height:1500,spawn:{x:1190,y:1170},
+    entrances:{home:{x:1190,y:1170},cottage:{x:720,y:870},workshop:{x:1540,y:800},portal:{x:2140,y:570},snake:{x:1700,y:1030},contacts:{x:1260,y:860},forest:{x:2050,y:820},technology:{x:1280,y:610},festival:{x:1230,y:1270},industrial:{x:1950,y:1030}},
+    interactions:[
+      {id:'cottage',kind:'panel',labelKey:'interaction.cottage',panel:'about',x:720,y:870,radius:110,visual:visual(undefined,96,76,{render:false})},
+      {id:'workshop',kind:'panel',labelKey:'interaction.workshop',panel:'projects',x:1540,y:800,radius:130,visual:visual(undefined,102,78,{render:false})},
+      {id:'portal',kind:'scene',labelKey:'interaction.portal',targetScene:'archive-room',targetEntrance:'entry',x:2140,y:570,radius:115,visual:visual('stoneArch',166,153,{render:false})},
+      {id:'forest',kind:'scene',labelKey:'interaction.forest',targetScene:'forest-trail',targetEntrance:'valley',x:2050,y:820,radius:150,visual:visual('forestArch',428,360,{shadow:{width:292,height:30,alpha:.28}})},
+      {id:'contacts',kind:'panel',labelKey:'interaction.contacts',panel:'contact',x:1260,y:860,radius:220,visual:visual('communicationStation',494,720,{offsetX:-220,offsetY:-80,shadow:{width:330,height:42,alpha:.3}})},
+      {id:'technology',kind:'scene',labelKey:'interaction.technology',targetScene:'technology-quarter',targetEntrance:'valley',x:1280,y:610,radius:130,visual:visual('woodenSignpost',100,146,{offsetY:-25,shadow:{width:66,height:14}})},
+      {id:'festival',kind:'scene',labelKey:'interaction.festival',targetScene:'festival-hollow',targetEntrance:'valley',x:1230,y:1270,radius:155,visual:visual('festivalGate',464,320,{shadow:{width:350,height:30,alpha:.27}})},
+      {id:'industrial',kind:'scene',labelKey:'interaction.industrial',targetScene:'industrial-harbor',targetEntrance:'valley',x:1950,y:1030,radius:155,visual:visual('industrialGate',460,320,{shadow:{width:346,height:30,alpha:.27}})},
+      {id:'secret-stone',kind:'secret',labelKey:'interaction.secret',panel:'secret',x:430,y:1110,radius:90,visual:visual('whisperingStone',64,59)},
+      {id:'old-note',kind:'finding',labelKey:'finding.note.title',descriptionKey:'finding.note.desc',oneTime:true,reaction:'look',x:820,y:1000,radius:82,visual:visual('oldNote',62,42,{bob:4})},
+      {id:'workshop-blueprint',kind:'finding',labelKey:'finding.blueprint.title',descriptionKey:'finding.blueprint.desc',oneTime:true,reaction:'review',x:1375,y:870,radius:82,visual:visual('blueprint',60,41,{bob:4})},
+      {id:'enotcorp-badge',kind:'finding',labelKey:'finding.badge.title',descriptionKey:'finding.badge.desc',oneTime:true,reaction:'action',x:1110,y:1180,radius:82,visual:visual('enotcorpBadge',52,48,{bob:4})},
+    ],
+    collisions:[{x:435,y:545,width:390,height:270},{x:1435,y:435,width:455,height:285},{x:2040,y:185,width:310,height:210},{x:40,y:420,width:560,height:390},{x:850,y:700,width:380,height:104}],
+    navigation:{cellSize:34,padding:18,agentRadius:19,walkablePolygons:[[{x:300,y:1320},{x:330,y:870},{x:610,y:650},{x:930,y:500},{x:1390,y:450},{x:1740,y:520},{x:1940,y:650},{x:2180,y:520},{x:2270,y:720},{x:2200,y:1080},{x:1990,y:1250},{x:1680,y:1325},{x:1380,y:1260},{x:1120,y:1390},{x:680,y:1370},{x:410,y:1410}]]},
+    effects:worldEffectsConfig['green-valley'],
+  },
+  'archive-room':{
+    id:'archive-room',titleKey:'place.archive',width:1280,height:820,spawn:{x:640,y:690},entrances:{entry:{x:640,y:690}},
+    interactions:[{id:'exit',kind:'scene',labelKey:'interaction.exit',targetScene:'green-valley',targetEntrance:'portal',x:640,y:748,radius:145,visual:visual('stoneArch',332,306,{shadow:{width:236,height:28}})}],
+    collisions:[{x:0,y:0,width:1280,height:70},{x:0,y:0,width:70,height:820},{x:1210,y:0,width:70,height:820}],
+    navigation:{cellSize:36,padding:20,agentRadius:18,walkablePolygons:[[{x:80,y:100},{x:1200,y:100},{x:1200,y:790},{x:80,y:790}]]},
+    effects:worldEffectsConfig['archive-room'],
+  },
+  'forest-trail':{
+    id:'forest-trail',titleKey:'place.forest',width:2100,height:1400,spawn:{x:1770,y:430},entrances:{valley:{x:1770,y:430},deep:{x:800,y:1090}},
+    interactions:[
+      {id:'forest-exit',kind:'scene',labelKey:'interaction.valley',targetScene:'green-valley',targetEntrance:'forest',x:1870,y:430,radius:150,visual:visual('forestArch',428,360,{shadow:{width:292,height:30}})},
+      {id:'hollow-tree',kind:'secret',labelKey:'interaction.hollow',panel:'secret',x:1450,y:560,radius:105,visual:visual(undefined,54,62,{render:false})},
+      {id:'brook',kind:'panel',labelKey:'interaction.brook',panel:'controls',x:1010,y:790,radius:95,visual:visual(undefined,50,48,{render:false})},
+      {id:'unknown-tracks',kind:'finding',labelKey:'finding.tracks.title',descriptionKey:'finding.tracks.desc',oneTime:true,reaction:'look',x:760,y:1040,radius:80,visual:visual('unknownTracks',66,44,{bob:4})},
+      {id:'whispering-stone',kind:'finding',labelKey:'finding.stone.title',descriptionKey:'finding.stone.desc',oneTime:true,reaction:'action',x:1510,y:590,radius:80,visual:visual('whisperingStone',62,57,{bob:3})},
+    ],
+    collisions:[{x:1120,y:120,width:330,height:350},{x:500,y:500,width:250,height:180},{x:1280,y:720,width:270,height:170}],
+    navigation:{cellSize:28,padding:17,agentRadius:18,walkablePolygons:[
+      [{x:500,y:1220},{x:510,y:930},{x:650,y:790},{x:840,y:750},{x:1020,y:800},{x:1220,y:930},{x:1160,y:1210},{x:900,y:1310},{x:620,y:1300}],
+      [{x:820,y:790},{x:850,y:680},{x:960,y:610},{x:1080,y:630},{x:1170,y:740},{x:1090,y:850},{x:950,y:870}],
+      [{x:990,y:660},{x:1000,y:450},{x:1160,y:330},{x:1460,y:290},{x:1740,y:270},{x:2010,y:350},{x:1960,y:610},{x:1740,y:690},{x:1430,y:700},{x:1210,y:680}]
+    ]},
+    effects:worldEffectsConfig['forest-trail'],
+  },
+  'technology-quarter':{
+    id:'technology-quarter',titleKey:'place.technology',width:2048,height:1365,spawn:{x:1040,y:1100},entrances:{valley:{x:1040,y:1100},analytics:{x:570,y:690},laboratory:{x:1435,y:875},github:{x:1040,y:875}},
+    interactions:[
+      {id:'technology-exit',kind:'scene',labelKey:'interaction.valley',targetScene:'green-valley',targetEntrance:'technology',x:1040,y:990,radius:145,visual:visual('technologyPortal',368,340,{shadow:{width:252,height:30}})},
+      {id:'analytics',kind:'external',labelKey:'interaction.analytics',href:'analytics',x:570,y:690,radius:125,visual:visual('analyticsPavilion',180,167,{offsetX:-50,offsetY:-70,shadow:{width:126,height:18}})},
+      {id:'laboratory',kind:'external',labelKey:'interaction.laboratory',href:'laboratory',x:1435,y:875,radius:130,visual:visual('laboratory',188,130,{offsetX:65,offsetY:-75,shadow:{width:134,height:18}})},
+      {id:'github',kind:'external',labelKey:'interaction.github',href:'github',x:1040,y:875,radius:115,visual:visual('githubTerminal',130,121,{offsetY:-75,shadow:{width:90,height:16}})},
+      {id:'signal-fragment',kind:'finding',labelKey:'finding.signal.title',descriptionKey:'finding.signal.desc',oneTime:true,reaction:'review',x:790,y:900,radius:80,visual:visual('signalFragment',52,47,{bob:5})},
+    ],
+    collisions:[{x:0,y:0,width:660,height:470},{x:700,y:0,width:300,height:540},{x:1440,y:250,width:560,height:430},{x:965,y:500,width:235,height:195},{x:0,y:760,width:420,height:605},{x:1750,y:820,width:298,height:545},{x:475,y:590,width:90,height:48},{x:1000,y:770,width:80,height:45},{x:1450,y:770,width:100,height:45}],
+    navigation:{cellSize:30,padding:16,agentRadius:18,walkablePolygons:[
+      [{x:580,y:1190},{x:540,y:960},{x:610,y:820},{x:760,y:720},{x:910,y:680},{x:1220,y:690},{x:1410,y:760},{x:1660,y:900},{x:1620,y:1080},{x:1450,y:1160},{x:1160,y:1270},{x:780,y:1260}],
+      [{x:390,y:720},{x:410,y:540},{x:610,y:480},{x:790,y:590},{x:700,y:770},{x:520,y:830}],
+      [{x:1260,y:680},{x:1470,y:620},{x:1730,y:700},{x:1790,y:880},{x:1630,y:970},{x:1430,y:850}]
+    ]},
+    effects:worldEffectsConfig['technology-quarter'],
+  },
+  'festival-hollow':{
+    id:'festival-hollow',titleKey:'place.festival',width:2048,height:1365,spawn:{x:1120,y:1130},entrances:{valley:{x:1120,y:1130},snake:{x:1430,y:560},cinema:{x:430,y:530},games:{x:1530,y:850}},
+    interactions:[
+      {id:'festival-exit',kind:'scene',labelKey:'interaction.valley',targetScene:'green-valley',targetEntrance:'festival',x:1120,y:1120,radius:150,visual:visual('festivalGate',464,320,{shadow:{width:350,height:30}})},
+      {id:'cinema',kind:'external',labelKey:'interaction.cinema',href:'cinema',x:430,y:530,radius:125,visual:visual('cinemaPavilion',145,138)},
+      {id:'snake',kind:'external',labelKey:'interaction.snake',href:'snake',x:1430,y:560,radius:110,visual:visual('snakeArcade',82,119)},
+      {id:'useless-box',kind:'external',labelKey:'interaction.uselessBox',href:'uselessBox',x:1570,y:850,radius:105,visual:visual('uselessBox',95,87)},
+      {id:'hunters',kind:'external',labelKey:'interaction.hunters',href:'hunters',x:420,y:900,radius:105,visual:visual('huntersShrine',105,96)},
+      {id:'money-button',kind:'external',labelKey:'interaction.moneyButton',href:'moneyButton',x:1180,y:820,radius:100,visual:visual('moneyButton',86,80)},
+      {id:'festival-ticket',kind:'finding',labelKey:'finding.ticket.title',descriptionKey:'finding.ticket.desc',oneTime:true,reaction:'look',x:820,y:920,radius:80,visual:visual('festivalTicket',60,42,{bob:4})},
+    ],
+    collisions:[{x:0,y:0,width:610,height:410},{x:1120,y:0,width:630,height:390},{x:900,y:430,width:220,height:165},{x:1580,y:540,width:390,height:260},{x:0,y:1010,width:320,height:355},{x:1730,y:930,width:318,height:435}],
+    navigation:{cellSize:30,padding:16,agentRadius:18,walkablePolygons:[
+      [{x:470,y:1160},{x:420,y:740},{x:600,y:560},{x:850,y:470},{x:1120,y:480},{x:1390,y:540},{x:1610,y:730},{x:1660,y:1010},{x:1480,y:1160},{x:900,y:1240}],
+      [{x:300,y:720},{x:320,y:500},{x:520,y:430},{x:700,y:540},{x:620,y:740},{x:450,y:820}],
+      [{x:280,y:1040},{x:300,y:820},{x:500,y:730},{x:700,y:820},{x:700,y:1030},{x:500,y:1130}],
+      [{x:1300,y:580},{x:1470,y:480},{x:1680,y:540},{x:1780,y:720},{x:1650,y:880},{x:1450,y:820}]
+    ]},
+    effects:worldEffectsConfig['festival-hollow'],
+  },
+  'industrial-harbor':{
+    id:'industrial-harbor',titleKey:'place.industrial',width:2048,height:1365,spawn:{x:1040,y:1140},entrances:{valley:{x:1040,y:1140},warehouse:{x:850,y:650}},
+    interactions:[
+      {id:'industrial-exit',kind:'scene',labelKey:'interaction.valley',targetScene:'green-valley',targetEntrance:'industrial',x:1120,y:1060,radius:150,visual:visual('industrialGate',460,320,{shadow:{width:346,height:30}})},
+      {id:'warehouse',kind:'external',labelKey:'interaction.warehouse',href:'warehouse',x:850,y:650,radius:125,visual:visual('warehouseTerminal',175,120)},
+      {id:'cargo-manifest',kind:'finding',labelKey:'finding.manifest.title',descriptionKey:'finding.manifest.desc',oneTime:true,reaction:'review',x:1450,y:900,radius:80,visual:visual('cargoManifest',58,54,{bob:4})},
+    ],
+    collisions:[{x:0,y:0,width:790,height:560},{x:790,y:0,width:300,height:460},{x:1100,y:300,width:390,height:260},{x:1470,y:250,width:490,height:420},{x:1260,y:650,width:240,height:150},{x:350,y:730,width:260,height:160},{x:1650,y:900,width:398,height:465}],
+    navigation:{cellSize:30,padding:18,agentRadius:20,walkablePolygons:[
+      [{x:360,y:1160},{x:410,y:720},{x:680,y:590},{x:930,y:560},{x:1160,y:580},{x:1460,y:620},{x:1740,y:720},{x:1740,y:920},{x:1520,y:1050},{x:1140,y:1210},{x:650,y:1240}],
+      [{x:700,y:710},{x:720,y:580},{x:930,y:520},{x:1120,y:570},{x:1110,y:720},{x:900,y:770}]
+    ]},
+    effects:worldEffectsConfig['industrial-harbor'],
+  },
+};
+
+export function getSceneConfig(id:string):SceneConfig{return locationsConfig[id]??locationsConfig['green-valley'];}

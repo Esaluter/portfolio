@@ -1,0 +1,10 @@
+import { useState } from 'react';
+import { assetsConfig,getSceneConfig,type Lang,type SceneId } from '../config';
+import { translate as tr } from '../i18n/translations';
+import { worldToMap } from './minimapGeometry';
+
+const mapImages:Record<SceneId,string>={'green-valley':assetsConfig.images.valley,'archive-room':assetsConfig.images.valley,'forest-trail':assetsConfig.images.forest,'technology-quarter':assetsConfig.images.technology,'festival-hollow':assetsConfig.images.festival,'industrial-harbor':assetsConfig.images.industrial};
+export function MiniMap({lang,position}:{lang:Lang;position:{sceneId:string;x:number;y:number}|null}){
+  const[open,setOpen]=useState(true);if(!position)return null;const scene=getSceneConfig(position.sceneId);const markers=scene.interactions.filter(item=>['scene','external','panel','finding'].includes(item.kind));
+  return <aside className={`minimap ${open?'':'collapsed'}`} aria-label={tr(lang,'map.title')}><button onClick={()=>setOpen(!open)} aria-label={tr(lang,'map.toggle')}>{open?'−':'⌖'}</button>{open&&<><header><span>{tr(lang,'map.title')}</span><strong>{tr(lang,scene.titleKey)}</strong></header><div className="map-viewport" style={{aspectRatio:`${scene.width}/${scene.height}`,backgroundImage:`linear-gradient(#071512a6,#071512a6),url(${mapImages[scene.id]})`}}>{markers.map(item=><span key={item.id} className={`map-mark map-mark--${item.kind}`} style={worldToMap(item.x,item.y,scene.width,scene.height)} title={tr(lang,item.labelKey)} aria-label={tr(lang,item.labelKey)}>{item.kind==='scene'?'➜':item.kind==='external'?'◆':item.kind==='finding'?'✦':'●'}</span>)}<span className="map-raccoon" style={worldToMap(position.x,position.y,scene.width,scene.height)} title={tr(lang,'map.you')}/></div><div className="map-legend"><span><b className="legend-player"/> {tr(lang,'map.you')}</span><span><b className="legend-transition"/> {tr(lang,'map.exit')}</span><span><b className="legend-project"/> {tr(lang,'map.project')}</span><span><b className="legend-finding"/> {tr(lang,'map.finding')}</span></div></>}</aside>;
+}

@@ -1,0 +1,80 @@
+export type Point = { x: number; y: number };
+export type Lang = 'ru' | 'en';
+export type EffectsQuality = 'full'|'reduced'|'off';
+export type WorldEffectType = 'water-flow'|'waterfall'|'cloud-drift'|'mist'|'smoke'|'foliage-sway'|'ambient-particles'|'light-pulse';
+export type WorldEffectConfig = {
+  id:string;
+  type:WorldEffectType;
+  x:number;
+  y:number;
+  width:number;
+  height:number;
+  depth:number;
+  speed:number;
+  intensity:number;
+  alpha:number;
+  color?:number;
+  count?:number;
+  direction?:Point;
+  mask?:Point[];
+  assetKey?:string;
+  minQuality?:Exclude<EffectsQuality,'off'>;
+};
+export type SceneId = 'green-valley' | 'archive-room' | 'forest-trail' | 'technology-quarter' | 'festival-hollow' | 'industrial-harbor';
+export type PanelId = 'welcome' | 'about' | 'projects' | 'contact' | 'controls' | 'secret' | 'findings' | 'cottage' | 'laboratory' | 'analytics' | 'cinema' | 'games' | 'github' | 'warehouse' | 'observatory' | 'worldInfo' | null;
+export type WorldInteractionConfig = {
+  id: string;
+  x: number;
+  y: number;
+  radius: number;
+  labelKey: string;
+  panel: Exclude<PanelId, null>;
+};
+export type ObjectAssetKey = keyof typeof import('./assets.config').assetsConfig.objects;
+export type InteractionVisualConfig = {
+  assetKey?: ObjectAssetKey;
+  width:number;
+  height:number;
+  scale:number;
+  anchorX?:number;
+  anchorY?:number;
+  offsetX?:number;
+  offsetY?:number;
+  depthOffset?:number;
+  bob?:number;
+  shadow?:false|{width?:number;height?:number;offsetX?:number;offsetY?:number;alpha?:number};
+  render?:boolean;
+};
+
+export type InteractionConfig = {
+  id: string;
+  kind: 'panel' | 'scene' | 'external' | 'secret' | 'finding';
+  labelKey: string;
+  x: number;
+  y: number;
+  radius: number;
+  panel?: Exclude<PanelId, null>;
+  targetScene?: SceneId;
+  targetEntrance?: string;
+  href?: string;
+  descriptionKey?: string;
+  oneTime?: boolean;
+  reaction?: 'look'|'action'|'review'|'wave';
+  icon?: string;
+  visual: InteractionVisualConfig;
+};
+
+export type CollisionRect = { x: number; y: number; width: number; height: number };
+export type NavigationConfig = { cellSize: number; padding: number; agentRadius: number; walkablePolygons: Point[][] };
+export type SceneConfig = {
+  id: SceneId;
+  titleKey: string;
+  width: number;
+  height: number;
+  spawn: Point;
+  entrances: Record<string, Point>;
+  interactions: InteractionConfig[];
+  collisions: CollisionRect[];
+  navigation: NavigationConfig;
+  effects?: WorldEffectConfig[];
+};

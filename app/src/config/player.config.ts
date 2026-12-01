@@ -1,0 +1,21 @@
+export const playerConfig = {
+  speed: 260,
+  runMultiplier: 1.7,
+  scale: 0.58,
+  body: { width: 46, height: 32, offsetX: 73, offsetY: 156 },
+  frame: { width: 192, height: 208 },
+  interactionRadius: 125,
+  arrivalDistance: 10,
+  animations: {
+    idle: { asset: 'raccoon-idle', frames: 6, frameRate: 4, repeat: -1 },
+    runLeft: { asset: 'raccoon-run-left', frames: 8, frameRate: 9, repeat: -1 },
+    runRight: { asset: 'raccoon-run-right', frames: 8, frameRate: 9, repeat: -1 },
+    waiting: { asset: 'raccoon-waiting', frames: 6, frameRate: 7, repeat: 0 },
+    wave: { asset: 'raccoon-wave', frames: 4, frameRate: 7, repeat: 0 },
+    look: { asset: 'raccoon-look', frames: 16, frameRate: 6, repeat: 0 },
+    failed: { asset: 'raccoon-failed', frames: 8, frameRate: 7, repeat: 0 },
+    jump: { asset: 'raccoon-jump', frames: 5, frameRate: 8, repeat: 0 },
+    review: { asset: 'raccoon-review', frames: 6, frameRate: 7, repeat: 0 },
+    action: { asset: 'raccoon-action', frames: 6, frameRate: 8, repeat: 0 },
+  },
+} as const;

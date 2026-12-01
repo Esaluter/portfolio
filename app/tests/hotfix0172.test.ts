@@ -3,7 +3,7 @@ import groundRendererSource from '../src/game/systems/GroundRenderer.ts?raw';
 
 describe('Hotfix 017.2 performance recovery', () => {
   it('applies each static ground clip once to its region container', () => {
-    expect(groundRendererSource).toContain('this.scene.add.container(0, 0).setMask(clip)');
+    expect(groundRendererSource).toContain('if (clip) regionTarget.setMask(clip)');
     expect(groundRendererSource).toContain('regionTarget.add(image)');
     expect(groundRendererSource).toContain('regionTarget.add(overlay)');
     expect(groundRendererSource).not.toContain('image.setMask(clip)');

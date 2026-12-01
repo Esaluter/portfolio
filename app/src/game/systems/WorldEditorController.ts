@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {
-  animalAnimationKey, animalTypesConfig, assetsConfig, vegetationTypesConfig, worldConfig, worldEditorAsset, worldEditorCatalog,
-  type AnimalAnimationConfig, type AnimalTypeConfig, type CollisionRect, type EditorProceduralKey, type EditorSurfaceKey, type Point, type WorldEditorAssetId,
+  animalAnimationKey, animalTypesConfig, vegetationTypesConfig, worldConfig, worldEditorAsset, worldEditorCatalog,
+  type AnimalTypeConfig, type CollisionRect, type EditorProceduralKey, type EditorSurfaceKey, type Point, type WorldEditorAssetId,
 } from '../../config';
 import { emitGameEvent } from '../events';
 import { createVegetationRenderable, setVegetationRenderableVisible } from './VegetationRenderer';
@@ -11,6 +11,8 @@ import { clampTransitionPoint } from './biomeTransitions';
 import { setAnimalDirection } from './animalDirection';
 import { AnimalBehaviorSystem } from './AnimalBehaviorSystem';
 import { defaultAnimalBehavior } from './animalBehavior';
+import { expandedView, intersects, lineInView, materialTextureKey, objectBounds, pointBounds, texturesForObject } from './worldAssetPlan';
+import type { WorldTextureLoader } from './WorldTextureLoader';
 import {
   editorAnimalData, editorObjectCollision, editorObjectInteraction, editorDraggedPosition, editorPlacementValid, editorRoads, editorTerrainStrokes,
   editorScreenToWorld, editorWaters, emptyEditorLayout, nextEditorEntityId, validateEditorLayout, WorldEditorHistory,
@@ -94,6 +96,9 @@ export class WorldEditorController {
   private transitionStroke: Point[] = [];
   private drawingPoints: Point[] = [];
   private history: WorldEditorHistory;
+  private renderedLayout: EditorLayout;
+  private view: CollisionRect;
+  private visualObstacles: CollisionRect[] = [];
   private transitionRenderer: BiomeTransitionRenderer;
   private terrainPaintRenderer: TerrainPaintRenderer;
   private animalBehaviorSystem: AnimalBehaviorSystem;
@@ -124,10 +129,14 @@ export class WorldEditorController {
     private baseObstacles: readonly CollisionRect[],
     private onObstaclesChanged: (obstacles: CollisionRect[]) => void,
     private onActiveChanged: (active: boolean) => void,
+    private textureLoader: WorldTextureLoader,
+    initialView: CollisionRect,
     private onLayoutChanged: (layout: EditorLayout) => void = () => undefined,
     private getPlayerPosition: () => Point = () => worldConfig.spawn,
   ) {
     this.history = new WorldEditorHistory(layout);
+    this.renderedLayout = layout;
+    this.view = initialView;
     this.transitionRenderer = new BiomeTransitionRenderer(scene);
     this.terrainPaintRenderer = new TerrainPaintRenderer(scene);
     this.animalBehaviorSystem = new AnimalBehaviorSystem(scene);
@@ -137,9 +146,8 @@ export class WorldEditorController {
   }
 
   create() {
-    this.ensureSharedAnimations();
-    this.renderAll();
     this.rebuildCollisions();
+    this.refreshVisuals(this.view);
     this.onLayoutChanged(this.history.layout);
     if (import.meta.env.DEV) {
       this.scene.game.events.on('editor-active', this.setActive, this);
@@ -154,6 +162,7 @@ export class WorldEditorController {
   }
 
   get colliders() { return this.colliderGroup; }
+  get layout() { return this.renderedLayout; }
   get objectObstacles() { return this.history.layout.objects.filter(object => !isAnimalObject(object)).map(editorObjectCollision).filter((rect): rect is CollisionRect => Boolean(rect)); }
   get waterObstacles() { return editorWaterCollisions(editorWaters(this.history.layout)); }
   get obstacles() { return [...this.objectObstacles, ...this.waterObstacles]; }
@@ -175,26 +184,15 @@ export class WorldEditorController {
     this.pendingActive = Boolean(active);
     if (active && !this.catalogReady) {
       if (this.catalogLoading) return;
-      const queued = preloadWorldEditorAssets(this.scene);
-      if (queued > 0) {
-        this.catalogLoading = true;
-        emitGameEvent('ui:editor-loading', true);
-        let failed = false;
-        const onError = (file: Phaser.Loader.File) => {
-          failed = true;
-          console.warn(`[editor] Не удалось загрузить ресурс: ${file.key}`);
-        };
-        this.scene.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-        this.scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
-          this.scene.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-          this.catalogLoading = false; this.catalogReady = !failed; this.ensureSharedAnimations();
-          emitGameEvent('ui:editor-loading', false);
-          this.applyActive(this.pendingActive);
-        });
-        this.scene.load.start();
-        return;
-      }
-      this.catalogReady = true;
+      this.catalogLoading = true;
+      emitGameEvent('ui:editor-loading', true);
+      this.textureLoader.loadCatalog(loaded => {
+        this.catalogLoading = false;
+        this.catalogReady = loaded;
+        emitGameEvent('ui:editor-loading', false);
+        this.applyActive(this.pendingActive);
+      });
+      return;
     }
     this.applyActive(active);
   }
@@ -327,7 +325,7 @@ export class WorldEditorController {
     if (this.mode === 'place' || (this.mode === 'animals' && this.animalTool === 'place')) {
       const object = this.newObject('preview', point);
       this.selectedValid = this.validObject(object);
-      if (!this.preview) this.preview = this.createVisual(object);
+      if (!this.preview && this.objectTexturesReady(object)) this.preview = this.createVisual(object);
       this.updateVisual(this.preview, object, this.selectedValid ? 0x9fffa9 : 0xff6b6b, 0.62);
       return;
     }
@@ -342,7 +340,7 @@ export class WorldEditorController {
     }
     if (this.mode === 'place' || (this.mode === 'animals' && this.animalTool === 'place')) {
       const object = this.newObject(nextEditorEntityId(this.history.layout, 'object'), point);
-      if (this.validObject(object)) {
+      if (this.objectTexturesReady(object) && this.validObject(object)) {
         this.commitLayout({ ...this.history.layout, objects: [...this.history.layout.objects, object] });
         this.select('object', object.id);
       } else this.selectedValid = false;
@@ -685,33 +683,59 @@ export class WorldEditorController {
 
   private commitLayout(layout: EditorLayout) { this.history.commit({ ...layout, roads: editorRoads(layout), waters: editorWaters(layout) }); this.afterCommit(); }
   private afterCommit() {
-    this.selectedValid = true; this.renderAll(); this.rebuildCollisions(); this.onLayoutChanged(this.history.layout);
+    this.renderedLayout = this.history.layout;
+    this.selectedValid = true; this.rebuildCollisions(); this.renderAll(); this.onLayoutChanged(this.renderedLayout);
     if (import.meta.env.DEV) try { localStorage.setItem(LOCAL_KEY, JSON.stringify(this.history.layout)); } catch { /* optional */ }
     this.emitState();
   }
 
   private renderAll() {
+    this.animalBehaviorSystem.destroy();
     this.visuals.forEach(visual => visual.destroy()); this.visuals.clear(); this.animatedVisualIds.clear();
     this.roadGraphics.forEach(graphics => graphics.destroy()); this.roadGraphics.clear();
     this.waterGraphics.forEach(graphics => graphics.destroy()); this.waterGraphics.clear();
     this.surfaceContainers.forEach(container => container.destroy(true)); this.surfaceContainers.clear();
     this.surfaceTextureKeys.forEach(key => this.scene.textures.remove(key)); this.surfaceTextureKeys.clear();
-    const layout = this.history.layout;
-    editorWaters(layout).forEach(water => {
-      const points = water.kind === 'lake' ? smoothClosedPoints(water.points) : smoothOpenPoints(water.points);
-      this.surfaceContainers.set(water.id, this.createTexturedSurface(water.id, points, 'editor-material-water', water.kind === 'lake' ? 0 : water.width, water.kind === 'lake', WATER_DEPTH));
-      const graphics = this.scene.add.graphics().setDepth(WATER_DEPTH + SURFACE_EDGE_DEPTH_OFFSET); this.drawWaterEdge(graphics, water); this.waterGraphics.set(water.id, graphics);
-    });
-    editorRoads(layout).forEach(road => {
-      this.surfaceContainers.set(road.id, this.createTexturedSurface(road.id, smoothOpenPoints(road.points), `editor-material-${road.material}`, road.width, false, ROAD_DEPTH));
-      const graphics = this.scene.add.graphics().setDepth(ROAD_DEPTH + SURFACE_EDGE_DEPTH_OFFSET); this.drawRoadEdge(graphics, road); this.roadGraphics.set(road.id, graphics);
-    });
-    layout.objects.forEach(object => this.visuals.set(object.id, this.createVisual(object)));
-    this.animalBehaviorSystem.sync(layout, this.visuals, this.obstacles);
-    this.transitionRenderer.sync(layout);
-    this.terrainPaintRenderer.sync(layout);
+    this.refreshVisuals(this.view);
     this.renderTerritories();
     this.refreshSelection();
+  }
+
+  refreshVisuals(view: CollisionRect) {
+    this.view = view;
+    const area = expandedView(view, 320);
+    const layout = this.renderedLayout;
+    this.ensureSharedAnimations();
+    editorWaters(layout).forEach((water, index) => {
+      const key = materialTextureKey('water');
+      const radius = water.width / 2 + 32;
+      const near = water.kind === 'lake' ? intersects(area, pointBounds(water.points, radius)) : lineInView(water.points, radius, area);
+      if (this.surfaceContainers.has(water.id) || !this.scene.textures.exists(key) || !near) return;
+      const points = water.kind === 'lake' ? smoothClosedPoints(water.points) : smoothOpenPoints(water.points);
+      const depth = WATER_DEPTH + index * 0.00001;
+      this.surfaceContainers.set(water.id, this.createTexturedSurface(water.id, points, key, water.kind === 'lake' ? 0 : water.width, water.kind === 'lake', depth));
+      const graphics = this.scene.add.graphics().setDepth(depth + SURFACE_EDGE_DEPTH_OFFSET); this.drawWaterEdge(graphics, water); this.waterGraphics.set(water.id, graphics);
+    });
+    editorRoads(layout).forEach((road, index) => {
+      const key = materialTextureKey(road.material);
+      if (this.surfaceContainers.has(road.id) || !this.scene.textures.exists(key) || !lineInView(road.points, road.width / 2 + 32, area)) return;
+      const depth = ROAD_DEPTH + index * 0.00001;
+      this.surfaceContainers.set(road.id, this.createTexturedSurface(road.id, smoothOpenPoints(road.points), key, road.width, false, depth));
+      const graphics = this.scene.add.graphics().setDepth(depth + SURFACE_EDGE_DEPTH_OFFSET); this.drawRoadEdge(graphics, road); this.roadGraphics.set(road.id, graphics);
+    });
+    let changed = false;
+    layout.objects.forEach(object => {
+      if (this.visuals.has(object.id) || !intersects(area, objectBounds(object)) || !this.objectTexturesReady(object)) return;
+      this.visuals.set(object.id, this.createVisual(object));
+      changed = true;
+    });
+    if (changed) this.animalBehaviorSystem.sync(layout, this.visuals, this.visualObstacles, true);
+    this.transitionRenderer.sync(layout, area);
+    this.terrainPaintRenderer.sync(layout, area);
+  }
+
+  private objectTexturesReady(object: EditorObject) {
+    return texturesForObject(object).every(texture => this.scene.textures.exists(texture.key));
   }
 
   private renderTerritories(override?: { id: string; points: Point[] }) {
@@ -929,7 +953,7 @@ export class WorldEditorController {
   private updateCulling() {
     if (this.scene.time.now - this.lastCullAt < 250) return; this.lastCullAt = this.scene.time.now;
     const view = this.scene.cameras.main.worldView; const margin = 320;
-    const layoutObjects = new Map(this.history.layout.objects.map(object => [object.id, object]));
+    const layoutObjects = new Map(this.renderedLayout.objects.map(object => [object.id, object]));
     this.visuals.forEach((object, id) => {
       const layoutObject = layoutObjects.get(id); const asset = layoutObject ? worldEditorAsset(layoutObject.assetId) : null;
       const radius = layoutObject && asset ? asset.hitRadius * layoutObject.scale : 0;
@@ -943,11 +967,12 @@ export class WorldEditorController {
   }
   private rebuildCollisions() {
     this.colliderGroup.clear(true, true);
-    this.obstacles.forEach(rect => {
+    this.visualObstacles = this.obstacles;
+    this.visualObstacles.forEach(rect => {
       const zone = this.scene.add.rectangle(rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width, rect.height, 0xffffff, 0);
       this.scene.physics.add.existing(zone, true); this.colliderGroup.add(zone);
     });
-    this.onObstaclesChanged(this.obstacles);
+    this.onObstaclesChanged(this.visualObstacles);
   }
   private emitState() {
     emitGameEvent('ui:editor-state', {
@@ -970,58 +995,4 @@ export class WorldEditorController {
     this.surfaceContainers.forEach(container => container.destroy(true)); this.surfaceTextureKeys.forEach(key => this.scene.textures.remove(key));
     this.preview?.destroy(); this.draftGraphics?.destroy(); this.territoryGraphics?.destroy(); this.destroyTransitionCursor(); this.transitionRenderer.destroy(); this.terrainPaintRenderer.destroy(); this.destroySelection(); this.colliderGroup.destroy(true);
   }
-}
-
-function queueEditorAsset(scene: Phaser.Scene, asset: (typeof worldEditorCatalog)[number]) {
-    if (asset.source.kind === 'animal') {
-      const animal: AnimalTypeConfig = animalTypesConfig[asset.source.type];
-      const animations = Object.values(animal.animations) as AnimalAnimationConfig[];
-      const textures = new Set(animations.map(animation => animation.texture));
-      let queued = 0;
-      textures.forEach(texture => {
-        const textureAnimations = animations.filter(animation => animation.texture === texture);
-        const endFrame = Math.max(...textureAnimations.map(animation => (animation.startFrame ?? 0) + animation.frameCount - 1));
-        if (!scene.textures.exists(texture)) {
-          scene.load.spritesheet(texture, assetsConfig.animals[texture], {
-            frameWidth: animal.frame.width, frameHeight: animal.frame.height, endFrame,
-          });
-          queued += 1;
-        }
-      });
-      return queued;
-    }
-    if (asset.source.kind === 'procedural' || asset.source.kind === 'surface' || scene.textures.exists(asset.source.key)) return 0;
-    const url = asset.source.kind === 'vegetation' ? assetsConfig.vegetation[asset.source.key]
-      : asset.source.kind === 'image' ? assetsConfig.images[asset.source.key] : assetsConfig.objects[asset.source.key];
-    if (asset.source.kind === 'animated-object') scene.load.spritesheet(asset.source.key, url, { frameWidth: asset.source.frameWidth, frameHeight: asset.source.frameHeight, endFrame: asset.source.frameCount - 1 });
-    else scene.load.image(asset.source.key, url);
-    return 1;
-}
-
-export function preloadWorldEditorAssets(scene: Phaser.Scene, layout?: EditorLayout) {
-  let queued = 0;
-  const materialKeys = layout
-    ? new Set<string>([...editorRoads(layout).map(road => road.material), ...(editorWaters(layout).length ? ['water'] : [])])
-    : new Set(Object.keys(assetsConfig.editorMaterials));
-  Object.entries(assetsConfig.editorMaterials).forEach(([key, url]) => {
-    if (materialKeys.has(key) && !scene.textures.exists(`editor-material-${key}`)) {
-      scene.load.image(`editor-material-${key}`, url); queued += 1;
-    }
-  });
-  const selected = layout ? new Set(layout.objects.map(object => object.assetId)) : null;
-  const animationSheets = new Set<string>();
-  worldEditorCatalog.filter(asset => !selected || selected.has(asset.id)).forEach(asset => {
-    queued += queueEditorAsset(scene, asset);
-    if (asset.source.kind !== 'vegetation') return;
-    const animation = vegetationTypesConfig[asset.source.type].animation;
-    if (!animation.enabled || scene.textures.exists(animation.sheet) || animationSheets.has(animation.sheet)) return;
-    animationSheets.add(animation.sheet);
-    scene.load.spritesheet(animation.sheet, assetsConfig.vegetationAnimations[animation.sheet], {
-      frameWidth: animation.frameWidth,
-      frameHeight: animation.frameHeight,
-      endFrame: animation.frameCount - 1,
-    });
-    queued += 1;
-  });
-  return queued;
 }

@@ -5,19 +5,28 @@ import { createGroundLayout } from './groundLayout';
 const TILE_OVERLAP = 1;
 
 export class GroundRenderer {
+  private regions = new Map<string, { container: Phaser.GameObjects.Container; textures: string; clip?: Phaser.Display.Masks.GeometryMask }>();
+
   constructor(private scene: Phaser.Scene, private target: Phaser.GameObjects.Container) {}
 
   create() {
-    groundMapConfig.regions.forEach(region => {
+    groundMapConfig.regions.forEach((region, index) => {
       const surface = surfaceTypesConfig[region.surface];
+      if (!this.scene.textures.exists(surface.baseTexture)) return;
+      const textures = surface.variants.filter(variant => this.scene.textures.exists(variant.texture)).map(variant => variant.texture).join(',');
+      const previous = this.regions.get(region.id);
+      if (previous?.textures === textures) return;
+      previous?.container.destroy(true);
+      (previous?.clip?.geometryMask as Phaser.GameObjects.Graphics | undefined)?.destroy();
+      previous?.clip?.destroy();
       const clip = region.clipPoints ? this.createClip(region.clipPoints) : undefined;
       // A GeometryMask on every tile redraws the same stencil dozens of times per
       // frame. Mask the static region container once; its children keep the exact
       // same clipping geometry with a single stencil pass.
-      const regionTarget = clip
-        ? this.scene.add.container(0, 0).setMask(clip)
-        : this.target;
-      if (clip) this.target.add(regionTarget);
+      const regionTarget = this.scene.add.container(0, 0).setDepth(index);
+      if (clip) regionTarget.setMask(clip);
+      this.target.add(regionTarget);
+      this.regions.set(region.id, { container: regionTarget, textures, clip });
       if (surface.renderMode === 'tile-sprite') {
         regionTarget.add(this.scene.add.tileSprite(
           region.x,
@@ -38,7 +47,7 @@ export class GroundRenderer {
           .setAlpha(region.alpha ?? 1);
         regionTarget.add(image);
         const variant = surface.variants.find(candidate => candidate.texture === tile.texture);
-        if (variant?.overlayAlpha) {
+        if (variant?.overlayAlpha && this.scene.textures.exists(variant.texture)) {
           const overlayFrame = this.ensureFrame(variant.texture, tile.cropX, tile.cropY, tile.cropSize);
           const overlay = this.scene.add.image(tile.x, tile.y, variant.texture, overlayFrame)
             .setOrigin(0)
@@ -57,6 +66,15 @@ export class GroundRenderer {
         this.target.add(boundary);
       }
     });
+    this.target.sort('depth');
+  }
+
+  destroy() {
+    for (const { clip } of this.regions.values()) {
+      (clip?.geometryMask as Phaser.GameObjects.Graphics | undefined)?.destroy();
+      clip?.destroy();
+    }
+    this.regions.clear();
   }
 
   private createClip(points: readonly { x: number; y: number }[]) {

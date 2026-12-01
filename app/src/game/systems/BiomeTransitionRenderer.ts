@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import {
-  biomeTransitionMaterials, biomeTransitionPair, groundBiomeAt, worldConfig, type BiomeTransitionMaterialId,
+  biomeTransitionMaterials, biomeTransitionPair, groundBiomeAt, worldConfig, type BiomeTransitionMaterialId, type CollisionRect,
 } from '../../config';
 import {
-  BIOME_TRANSITION_CHUNK_SIZE, interpolateTransitionPoints, strokeIntersectsChunk, transitionStrokeChunkKeys,
+  BIOME_TRANSITION_CHUNK_SIZE, interpolateTransitionPoints, strokeIntersectsChunk, transitionStrokeChunkKeys, transitionChunkInView,
 } from './biomeTransitions';
 import { editorBiomeStrokes, type EditorBiomePair, type EditorBiomeStroke, type EditorLayout } from './worldEditorModel';
+import { strokeTextureKeys } from './worldAssetPlan';
 
 const TRANSITION_DEPTH = worldConfig.layers.ground + 4;
 const LAYER_SEPARATOR = '@';
@@ -16,15 +17,26 @@ const layerKey = (stroke: EditorBiomeStroke, chunkKey: string) => `${stroke.pair
 /** Rasterizes compact stroke data into pair-isolated texture chunks, never a world-sized canvas. */
 export class BiomeTransitionRenderer {
   private chunks = new Map<string, Chunk>();
-  private signature = '';
+  private layout?: EditorLayout;
   private strokes: EditorBiomeStroke[] = [];
+  private pending = new Set<string>();
 
   constructor(private scene: Phaser.Scene) {}
 
-  sync(layout: EditorLayout) {
+  sync(layout: EditorLayout, view: CollisionRect) {
+    if (layout !== this.layout) this.setLayout(layout);
+    let rendered = 0;
+    for (const key of this.pending) {
+      const coordinates = key.split(LAYER_SEPARATOR)[1];
+      if (!transitionChunkInView(coordinates, view) || !this.renderChunk(key, this.strokes)) continue;
+      this.pending.delete(key);
+      if (++rendered === 2) break;
+    }
+  }
+
+  private setLayout(layout: EditorLayout) {
+    this.layout = layout;
     const strokes = editorBiomeStrokes(layout);
-    const signature = JSON.stringify(strokes);
-    if (signature === this.signature) return;
     let commonPrefix = 0;
     while (commonPrefix < strokes.length && commonPrefix < this.strokes.length
       && JSON.stringify(strokes[commonPrefix]) === JSON.stringify(this.strokes[commonPrefix])) commonPrefix += 1;
@@ -32,9 +44,8 @@ export class BiomeTransitionRenderer {
       ...this.strokes.slice(commonPrefix).flatMap(stroke => transitionStrokeChunkKeys(stroke).map(key => layerKey(stroke, key))),
       ...strokes.slice(commonPrefix).flatMap(stroke => transitionStrokeChunkKeys(stroke).map(key => layerKey(stroke, key))),
     ]);
-    this.signature = signature;
-    this.strokes = structuredClone(strokes);
-    affectedKeys.forEach(key => { this.destroyChunk(key); this.renderChunk(key, strokes); });
+    this.strokes = strokes;
+    affectedKeys.forEach(key => { this.destroyChunk(key); this.pending.add(key); });
   }
 
   private renderChunk(key: string, strokes: readonly EditorBiomeStroke[]) {
@@ -44,9 +55,10 @@ export class BiomeTransitionRenderer {
     const y = worldConfig.y + row * BIOME_TRANSITION_CHUNK_SIZE;
     const width = Math.min(BIOME_TRANSITION_CHUNK_SIZE, worldConfig.maxX - x);
     const height = Math.min(BIOME_TRANSITION_CHUNK_SIZE, worldConfig.maxY - y);
-    if (width <= 0 || height <= 0) return;
+    if (width <= 0 || height <= 0) return true;
     const relevantStrokes = strokes.filter(stroke => stroke.pair === pairId && strokeIntersectsChunk(stroke, x, y));
-    if (!relevantStrokes.length) return;
+    if (!relevantStrokes.length) return true;
+    if (relevantStrokes.some(stroke => strokeTextureKeys(stroke).some(key => !this.scene.textures.exists(key)))) return false;
     const textureKey = `biome-transition-${pairId}-${column}-${row}`;
     const texture = this.scene.textures.createCanvas(textureKey, width, height);
     if (!texture) return;
@@ -72,6 +84,7 @@ export class BiomeTransitionRenderer {
     texture.refresh(); texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
     const image = this.scene.add.image(x, y, textureKey).setOrigin(0).setDepth(TRANSITION_DEPTH);
     this.chunks.set(key, { image, textureKey });
+    return true;
   }
 
   private compositeMaterial(
@@ -141,5 +154,5 @@ export class BiomeTransitionRenderer {
     const chunk = this.chunks.get(key); if (!chunk) return;
     chunk.image.destroy(); this.scene.textures.remove(chunk.textureKey); this.chunks.delete(key);
   }
-  destroy() { this.clearChunks(); this.signature = ''; this.strokes = []; }
+  destroy() { this.clearChunks(); this.layout = undefined; this.strokes = []; this.pending.clear(); }
 }

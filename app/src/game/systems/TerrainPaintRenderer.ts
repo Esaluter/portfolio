@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { biomeTransitionMaterials, worldConfig } from '../../config';
+import { biomeTransitionMaterials, worldConfig, type CollisionRect } from '../../config';
 import {
-  BIOME_TRANSITION_CHUNK_SIZE, interpolateTransitionPoints, strokeIntersectsChunk, transitionStrokeChunkKeys,
+  BIOME_TRANSITION_CHUNK_SIZE, interpolateTransitionPoints, strokeIntersectsChunk, transitionStrokeChunkKeys, transitionChunkInView,
 } from './biomeTransitions';
 import { editorTerrainStrokes, type EditorLayout, type EditorTerrainStroke } from './worldEditorModel';
 
@@ -11,15 +11,25 @@ type Chunk = { image: Phaser.GameObjects.Image; textureKey: string };
 /** Flattens free-paint strokes chronologically into only the affected transparent 512px chunks. */
 export class TerrainPaintRenderer {
   private chunks = new Map<string, Chunk>();
-  private signature = '';
+  private layout?: EditorLayout;
   private strokes: EditorTerrainStroke[] = [];
+  private pending = new Set<string>();
 
   constructor(private scene: Phaser.Scene) {}
 
-  sync(layout: EditorLayout) {
+  sync(layout: EditorLayout, view: CollisionRect) {
+    if (layout !== this.layout) this.setLayout(layout);
+    let rendered = 0;
+    for (const key of this.pending) {
+      if (!transitionChunkInView(key, view) || !this.renderChunk(key, this.strokes)) continue;
+      this.pending.delete(key);
+      if (++rendered === 2) break;
+    }
+  }
+
+  private setLayout(layout: EditorLayout) {
+    this.layout = layout;
     const strokes = editorTerrainStrokes(layout);
-    const signature = JSON.stringify(strokes);
-    if (signature === this.signature) return;
     let commonPrefix = 0;
     while (commonPrefix < strokes.length && commonPrefix < this.strokes.length
       && JSON.stringify(strokes[commonPrefix]) === JSON.stringify(this.strokes[commonPrefix])) commonPrefix += 1;
@@ -27,9 +37,8 @@ export class TerrainPaintRenderer {
       ...this.strokes.slice(commonPrefix).flatMap(stroke => transitionStrokeChunkKeys(stroke)),
       ...strokes.slice(commonPrefix).flatMap(stroke => transitionStrokeChunkKeys(stroke)),
     ]);
-    this.signature = signature;
-    this.strokes = structuredClone(strokes);
-    affectedKeys.forEach(key => { this.destroyChunk(key); this.renderChunk(key, strokes); });
+    this.strokes = strokes;
+    affectedKeys.forEach(key => { this.destroyChunk(key); this.pending.add(key); });
   }
 
   private renderChunk(key: string, strokes: readonly EditorTerrainStroke[]) {
@@ -38,9 +47,10 @@ export class TerrainPaintRenderer {
     const chunkY = worldConfig.y + row * BIOME_TRANSITION_CHUNK_SIZE;
     const width = Math.min(BIOME_TRANSITION_CHUNK_SIZE, worldConfig.maxX - chunkX);
     const height = Math.min(BIOME_TRANSITION_CHUNK_SIZE, worldConfig.maxY - chunkY);
-    if (width <= 0 || height <= 0) return;
+    if (width <= 0 || height <= 0) return true;
     const relevant = strokes.filter(stroke => strokeIntersectsChunk(stroke, chunkX, chunkY));
-    if (!relevant.length) return;
+    if (!relevant.length) return true;
+    if (relevant.some(stroke => stroke.tool !== 'erase' && !this.scene.textures.exists(biomeTransitionMaterials[stroke.material].texture))) return false;
     const textureKey = `terrain-paint-${column}-${row}`;
     const texture = this.scene.textures.createCanvas(textureKey, width, height);
     if (!texture) return;
@@ -73,6 +83,7 @@ export class TerrainPaintRenderer {
     texture.refresh(); texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
     const image = this.scene.add.image(chunkX, chunkY, textureKey).setOrigin(0).setDepth(TERRAIN_PAINT_DEPTH);
     this.chunks.set(key, { image, textureKey });
+    return true;
   }
 
   private drawMask(context: CanvasRenderingContext2D, stroke: EditorTerrainStroke, chunkX: number, chunkY: number) {
@@ -110,5 +121,5 @@ export class TerrainPaintRenderer {
     const chunk = this.chunks.get(key); if (!chunk) return;
     chunk.image.destroy(); this.scene.textures.remove(chunk.textureKey); this.chunks.delete(key);
   }
-  destroy() { this.clearChunks(); this.signature = ''; this.strokes = []; }
+  destroy() { this.clearChunks(); this.layout = undefined; this.strokes = []; this.pending.clear(); }
 }

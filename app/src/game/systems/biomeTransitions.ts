@@ -1,7 +1,15 @@
-import { worldConfig, type Point } from '../../config';
+import { worldConfig, type CollisionRect, type Point } from '../../config';
 type BrushStrokeGeometry = { size: number; points: readonly Point[] };
 
 export const BIOME_TRANSITION_CHUNK_SIZE = 512;
+
+export function transitionChunkInView(key: string, view: CollisionRect) {
+  const [column, row] = key.split(':').map(Number);
+  const x = worldConfig.x + column * BIOME_TRANSITION_CHUNK_SIZE;
+  const y = worldConfig.y + row * BIOME_TRANSITION_CHUNK_SIZE;
+  return x <= view.x + view.width && x + BIOME_TRANSITION_CHUNK_SIZE >= view.x
+    && y <= view.y + view.height && y + BIOME_TRANSITION_CHUNK_SIZE >= view.y;
+}
 
 export function brushFalloffAlpha(distance: number, size: number, softness: number, intensity: number) {
   const radius = size / 2;

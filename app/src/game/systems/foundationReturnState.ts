@@ -8,7 +8,7 @@ export function saveFoundationPosition(point: Point) {
   sessionStorage.setItem(KEY, JSON.stringify(point));
 }
 
-export function readFoundationPosition(): Point {
+export function readFoundationPosition(consume = true): Point {
   const params = new URLSearchParams(window.location.search);
   const returnId = params.get('returnFrom');
   const returningFromLocalApp = Object.values(projectsConfig).some(project => project.id === returnId && project.kind === 'local');
@@ -21,9 +21,11 @@ export function readFoundationPosition(): Point {
   } catch {
     return worldConfig.spawn;
   } finally {
-    sessionStorage.removeItem(KEY);
-    params.delete('returnFrom');
-    const search = params.toString();
-    window.history.replaceState({}, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`);
+    if (consume) {
+      sessionStorage.removeItem(KEY);
+      params.delete('returnFrom');
+      const search = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`);
+    }
   }
 }

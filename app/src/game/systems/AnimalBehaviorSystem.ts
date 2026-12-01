@@ -32,10 +32,11 @@ export class AnimalBehaviorSystem {
 
   constructor(private scene: Phaser.Scene) {}
 
-  sync(layout: EditorLayout, visuals: ReadonlyMap<string, Phaser.GameObjects.GameObject>, obstacles: CollisionRect[]) {
-    this.animals.forEach(animal => animal.shadow?.destroy());
-    this.layout = layout; this.obstacles = obstacles; this.animals.clear();
+  sync(layout: EditorLayout, visuals: ReadonlyMap<string, Phaser.GameObjects.GameObject>, obstacles: CollisionRect[], keepExisting = false) {
+    if (!keepExisting) this.destroy();
+    this.layout = layout; this.obstacles = obstacles;
     layout.objects.filter(isAnimalObject).forEach(object => {
+      if (this.animals.has(object.id)) return;
       const visual = visuals.get(object.id); const source = worldEditorAsset(object.assetId)?.source;
       if (!(visual instanceof Phaser.GameObjects.Sprite) || source?.kind !== 'animal') return;
       const random = seededAnimalRandom(object.id); const config = animalConfig(source.type);

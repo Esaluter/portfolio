@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { cameraConfig, playerConfig, WORLD_LAYER_IDS, worldConfig, type CollisionRect, type Point, type WorldLayerId } from '../../config';
 import { emitGameEvent, onGameEvent } from '../events';
-import { preloadGroundSurfaceTextures, preloadPlayerSprites } from '../systems/assetLoader';
 import { GroundRenderer } from '../systems/GroundRenderer';
 import { clampToWorld, minimumCoverZoom } from '../systems/worldGeometry';
 import { agentSegmentIsWalkable, findPath, nearestWalkable } from '../systems/pathfinding';
@@ -9,7 +8,9 @@ import { readPerformanceDiagnosticFlags } from '../systems/performanceDiagnostic
 import { WorldObjectInteractions } from '../systems/worldObjectInteractions';
 import { playerAnimationSpeed, playerMovementSpeed } from '../systems/playerMovement';
 import { readFoundationPosition } from '../systems/foundationReturnState';
-import { preloadWorldEditorAssets, WorldEditorController } from '../systems/WorldEditorController';
+import { WorldEditorController } from '../systems/WorldEditorController';
+import { nearbyTextures, playerTextures, PREFETCH_MARGIN, requiredStartupTextures, startupTextures, worldViewAt } from '../systems/worldAssetPlan';
+import { queueWorldTexture, WorldTextureLoader } from '../systems/WorldTextureLoader';
 import type { EditorLayout } from '../systems/worldEditorModel';
 
 export class WorldFoundationScene extends Phaser.Scene {
@@ -23,6 +24,11 @@ export class WorldFoundationScene extends Phaser.Scene {
   private layers!: Record<WorldLayerId, Phaser.GameObjects.Container>;
   private interactions?: WorldObjectInteractions;
   private editorController?: WorldEditorController;
+  private groundRenderer?: GroundRenderer;
+  private textureLoader = new WorldTextureLoader(this, () => this.refreshVisuals());
+  private initialPosition: Point = worldConfig.spawn;
+  private lastStreamAt = -Infinity;
+  private groundEnabled = true;
   private locked = false;
   private lastUiEmit = -Infinity;
   private lastUiState?: { x: number; y: number; viewX: number; viewY: number };
@@ -34,10 +40,18 @@ export class WorldFoundationScene extends Phaser.Scene {
   preload() {
     this.game.events.emit('world-load-state', { stage: 'assets', progress: 0 });
     this.assetLoadFailed = false;
+    this.initialPosition = readFoundationPosition(false);
+    this.groundEnabled = readPerformanceDiagnosticFlags().ground;
+    const view = worldViewAt(this.initialPosition, this.scale.width, this.scale.height);
+    const required = new Set(requiredStartupTextures(view, this.groundEnabled).map(texture => texture.key));
     const onProgress = (progress: number) => {
       if (!this.assetLoadFailed) this.game.events.emit('world-load-state', { stage: 'assets', progress });
     };
     const onError = (file: Phaser.Loader.File) => {
+      if (!required.has(file.key)) {
+        this.textureLoader.recordFailure(file.key);
+        return;
+      }
       this.assetLoadFailed = true;
       this.game.events.emit('world-load-error', `Не удалось загрузить обязательный ресурс: ${file.key}`);
     };
@@ -47,9 +61,9 @@ export class WorldFoundationScene extends Phaser.Scene {
       this.load.off(Phaser.Loader.Events.PROGRESS, onProgress);
       this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
     });
-    preloadPlayerSprites(this);
-    preloadGroundSurfaceTextures(this);
-    preloadWorldEditorAssets(this, this.layout);
+    for (const texture of startupTextures(this.layout, view, this.groundEnabled)) {
+      queueWorldTexture(this, texture, required.has(texture.key) ? 12_000 : 5_000);
+    }
   }
 
   create() {
@@ -59,12 +73,14 @@ export class WorldFoundationScene extends Phaser.Scene {
   private finishCreate(layout: EditorLayout) {
     try {
     this.game.events.emit('world-load-state', { stage: 'world', progress: 1 });
-    const diagnostics = readPerformanceDiagnosticFlags();
     this.physics.world.setBounds(worldConfig.x, worldConfig.y, worldConfig.width, worldConfig.height);
     this.cameras.main.setBounds(worldConfig.x, worldConfig.y, worldConfig.width, worldConfig.height);
     this.layers = Object.fromEntries(WORLD_LAYER_IDS.map(id => [id, this.add.container(0, 0).setDepth(worldConfig.layers[id])])) as Record<WorldLayerId, Phaser.GameObjects.Container>;
     this.layers.ground.add(this.add.rectangle(worldConfig.x, worldConfig.y, worldConfig.width, worldConfig.height, 0xd69a43).setOrigin(0));
-    if (diagnostics.ground) new GroundRenderer(this, this.layers.ground).create();
+    if (this.groundEnabled) {
+      this.groundRenderer = new GroundRenderer(this, this.layers.ground);
+      this.groundRenderer.create();
+    }
     this.baseObstacles = [];
     this.obstacles = [...this.baseObstacles];
     this.editorController = new WorldEditorController(
@@ -73,11 +89,13 @@ export class WorldFoundationScene extends Phaser.Scene {
       this.baseObstacles,
       editorObstacles => { this.obstacles = [...this.baseObstacles, ...editorObstacles]; },
       this.setEditorActive,
+      this.textureLoader,
+      worldViewAt(this.initialPosition, this.scale.width, this.scale.height),
       () => this.interactions?.setInteractions(this.editorController?.interactions ?? []),
       () => this.player ? { x: this.player.x, y: this.player.y } : worldConfig.spawn,
     ).create();
 
-    const initialPosition = readFoundationPosition();
+    const initialPosition = this.initialPosition;
     this.player = this.physics.add.sprite(initialPosition.x, initialPosition.y, 'raccoon-idle', 0)
       .setScale(playerConfig.scale).setOrigin(0.5, 0.86).setDepth(initialPosition.y);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -114,11 +132,15 @@ export class WorldFoundationScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.applyCameraZoom, this);
       this.editorController?.destroy();
+      this.textureLoader.destroy();
+      this.groundRenderer?.destroy();
       this.interactions?.destroy();
       this.game.events.off('ui-lock', this.setLocked, this);
       stopTeleportListener();
     });
     this.emitPosition(true);
+    readFoundationPosition();
+    performance.mark('portfolio-world-ready');
     this.game.events.emit('world-load-state', { stage: 'ready', progress: 1 });
     this.game.events.emit('world-ready');
     } catch (error) {
@@ -127,8 +149,12 @@ export class WorldFoundationScene extends Phaser.Scene {
     }
   }
 
-  update(_time: number, delta: number) {
+  update(time: number, delta: number) {
     if (!this.player || !this.cursors || !this.wasd || !this.shiftKey) return;
+    if (time - this.lastStreamAt >= 250) {
+      this.lastStreamAt = time;
+      this.streamView(this.cameras.main.worldView);
+    }
     this.editorController?.update(delta);
     if (this.locked) {
       this.player.setVelocity(0);
@@ -188,6 +214,7 @@ export class WorldFoundationScene extends Phaser.Scene {
     body.reset(safe.x, safe.y);
     this.player.setPosition(safe.x, safe.y).setDepth(safe.y);
     this.cameras.main.centerOn(safe.x, safe.y);
+    this.streamView(worldViewAt(safe, this.scale.width, this.scale.height));
     this.emitPosition(true);
   };
 
@@ -200,6 +227,21 @@ export class WorldFoundationScene extends Phaser.Scene {
   private applyCameraZoom() {
     const cover = minimumCoverZoom({ width: this.scale.width, height: this.scale.height }, worldConfig);
     this.cameras.main.setZoom(Math.max(cameraConfig.zoom, cover));
+  }
+
+  private streamView(view: CollisionRect) {
+    const controller = this.editorController;
+    if (!controller || view.width <= 0 || view.height <= 0) return;
+    controller.refreshVisuals(view);
+    if (this.load.isLoading()) return;
+    this.textureLoader.update([...nearbyTextures(controller.layout, view, PREFETCH_MARGIN, this.groundEnabled), ...playerTextures]);
+  }
+
+  private refreshVisuals() {
+    this.groundRenderer?.create();
+    this.createAnimations();
+    const view = this.cameras.main.worldView;
+    if (view.width > 0 && view.height > 0) this.editorController?.refreshVisuals(view);
   }
 
   private emitPosition(force = false) {
@@ -225,7 +267,7 @@ export class WorldFoundationScene extends Phaser.Scene {
 
   private createAnimations() {
     Object.entries(playerConfig.animations).forEach(([key, definition]) => {
-      if (this.anims.exists(key)) return;
+      if (this.anims.exists(key) || !this.textures.exists(definition.asset)) return;
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(definition.asset, { start: 0, end: definition.frames - 1 }), frameRate: definition.frameRate, repeat: definition.repeat });
     });
   }

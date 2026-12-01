@@ -35,8 +35,7 @@ describe('Sprint 020 world visual polish', () => {
     expect(controllerSource).toContain('point.x - originX');
     expect(controllerSource).toContain('texture.setFilter(Phaser.Textures.FilterMode.NEAREST)');
     expect(controllerSource).toContain('SURFACE_EDGE_DEPTH_OFFSET = -0.1');
-    expect(controllerSource).toContain('setDepth(ROAD_DEPTH + SURFACE_EDGE_DEPTH_OFFSET)');
-    expect(controllerSource).toContain('setDepth(WATER_DEPTH + SURFACE_EDGE_DEPTH_OFFSET)');
+    expect(controllerSource.match(/setDepth\(depth \+ SURFACE_EDGE_DEPTH_OFFSET\)/g)).toHaveLength(2);
     expect(controllerSource).not.toContain('setDepth(ROAD_DEPTH + 0.1)');
     expect(controllerSource).not.toContain('setDepth(WATER_DEPTH + 0.1)');
     expect(controllerSource).not.toContain('add.mesh');

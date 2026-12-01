@@ -21,7 +21,7 @@ export function createGame(parent: HTMLElement, approved: unknown, callbacks: { 
     render: { antialias: true, pixelArt: false, roundPixels: true },
     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: layout ? [new WorldFoundationScene(layout)] : [WaterPreviewScene],
-    loader: { timeout: 30_000 },
+    loader: { maxParallelDownloads: 6, maxRetries: 0 },
     input: { activePointers: 2 },
     callbacks: {
       preBoot: current => {

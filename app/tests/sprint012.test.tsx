@@ -106,12 +106,12 @@ describe('Sprint 012 navigation and populated meadow', () => {
 
   it('reuses the real analytics URL, cinema media library and coherent Festival Hollow game set', () => {
     expect(projectsConfig.analytics.href).toBe('https://datalens.yandex/tjwdh9gz68q6d?_theme=dark');
-    expect(projectsConfig.cinema.href).toBe('/cinema/index.html');
+    expect(projectsConfig.cinema.href).toBe('/portfolio/cinema/index.html');
     const analytics = renderToStaticMarkup(<Panel panel="analytics" lang="ru" onClose={() => undefined} />);
     const cinema = renderToStaticMarkup(<Panel panel="cinema" lang="en" onClose={() => undefined} />);
     const games = renderToStaticMarkup(<Panel panel="games" lang="ru" onClose={() => undefined} />);
     expect(analytics).toContain('datalens.yandex');
-    expect(cinema).toContain('/cinema/index.html?lang=en');
+    expect(cinema).toContain('/portfolio/cinema/index.html?lang=en');
     for (const id of ['snake', 'uselessBox', 'hunters', 'moneyButton'] as const) {
       expect(games).toContain(translate('ru', projectsConfig[id].titleKey));
       expect(games).toContain(projectsConfig[id].href!);

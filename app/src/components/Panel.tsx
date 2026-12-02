@@ -3,6 +3,7 @@ import { cottagePanelConfig, locationsConfig, NASA_OBSERVATORY_URL, projectList,
 import { translate as tr } from '../i18n/translations';
 import { loadSave } from '../game/systems/saveState';
 import { contextFromSave, launchProject } from '../game/systems/projectLauncher';
+import { siteBase } from '../config/sitePaths';
 
 export function Panel({ panel, lang, onClose }: { panel: Exclude<PanelId,null>; lang: Lang; onClose: () => void }) {
   const cottage = panel === 'cottage';
@@ -15,7 +16,6 @@ export function Panel({ panel, lang, onClose }: { panel: Exclude<PanelId,null>; 
   const observatory = panel === 'observatory';
   const worldInfo = panel === 'worldInfo';
   const lore = observatory || worldInfo;
-  const laboratoryProject = projectsConfig.laboratory;
   const prefix = cottage ? 'panel.about' : `panel.${panel}`;
   const controls = panel === 'controls'; const projects = panel === 'projects';
   const projectLocation = github || warehouse;
@@ -29,7 +29,7 @@ export function Panel({ panel, lang, onClose }: { panel: Exclude<PanelId,null>; 
     <section className={`panel ${cottage ? 'cottage-panel' : ''} ${lore ? `lore-panel ${observatory ? 'observatory-panel' : 'world-info-panel'}` : ''}`} role="dialog" aria-modal="true" aria-labelledby="panel-title">
       <button className="panel-close" onClick={onClose} aria-label={tr(lang,'nav.close')}>×</button>
       <p className="eyebrow">{tr(lang,laboratory ? 'panel.projects.kicker' : locationPanel ? `panel.${panel}.kicker` : `${prefix}.kicker`)}</p>
-      <h2 id="panel-title">{tr(lang,laboratory ? laboratoryProject.titleKey : featuredProject ? featuredProject.titleKey : cottage ? 'panel.cottage.title' : `${prefix}.title`)}</h2>
+      <h2 id="panel-title">{tr(lang,laboratory ? 'portfolio.title' : featuredProject ? featuredProject.titleKey : cottage ? 'panel.cottage.title' : `${prefix}.title`)}</h2>
       {!controls && !cottage && !laboratory && !locationPanel && !lore && <p className="panel-copy">{tr(lang,`${prefix}.body`)}</p>}
       {lore && <div className="lore-panel-content">
         <p className="lore-lead">{tr(lang, `${prefix}.lead`)}</p>
@@ -58,8 +58,8 @@ export function Panel({ panel, lang, onClose }: { panel: Exclude<PanelId,null>; 
       </div>}
       {controls && <ul className="controls-list">{['move','click','interact','escape'].map(k => <li key={k}><span>{k==='move'?'◆':k==='click'?'◎':k==='interact'?'E':'Esc'}</span>{tr(lang,`controls.${k}`)}</li>)}</ul>}
       {laboratory && <div className="laboratory-content">
-        <p className="panel-copy">{tr(lang,laboratoryProject.descriptionKey)}</p>
-        <a className="primary-link" href={laboratoryProject.href} target="_blank" rel="noreferrer">{tr(lang,'project.open')} DataLens ↗</a>
+        <p className="panel-copy">{tr(lang,'location.workshop.desc')}</p>
+        <a className="primary-link" href={localizedHref(siteBase)} target="_blank" rel="noopener noreferrer">{tr(lang,'portfolio.title')} ↗</a>
       </div>}
       {(analytics || cinema || projectLocation) && featuredProject?.href && <div className="location-panel-content">
         <p className="panel-copy">{tr(lang, featuredProject.descriptionKey)}</p>

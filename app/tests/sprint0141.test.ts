@@ -56,7 +56,7 @@ describe('Sprint 014.1 editor and world regression hotfix', () => {
   });
 
   it('preserves the cinema and all game destinations', () => {
-    expect(projectsConfig.cinema.href).toBe('/cinema/index.html');
+    expect(projectsConfig.cinema.href).toBe('/portfolio/cinema/index.html');
     for (const id of ['snake', 'uselessBox', 'hunters', 'moneyButton'] as const) expect(projectsConfig[id].href).toBeTruthy();
   });
 });

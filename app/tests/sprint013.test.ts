@@ -110,7 +110,7 @@ describe('Sprint 013 Enotcorp Quarter', () => {
 
   it('preserves the existing analytics, game and cinema destinations', () => {
     expect(projectsConfig.analytics.href).toBe('https://datalens.yandex/tjwdh9gz68q6d?_theme=dark');
-    expect(projectsConfig.cinema.href).toBe('/cinema/index.html');
+    expect(projectsConfig.cinema.href).toBe('/portfolio/cinema/index.html');
     for (const id of ['snake', 'uselessBox', 'hunters', 'moneyButton'] as const) expect(projectsConfig[id].href).toBeTruthy();
   });
 });

@@ -9,7 +9,7 @@
       titles: {
         analytics: "Аналитика",
         about: "Обо мне",
-        laboratory: "Эксперименты",
+        laboratory: "Портфолио проектов",
         contacts: "Контакты"
       },
       analytics: `Для проектов по аналитике данных я создал отдельный дашборд в Yandex DataLens.
@@ -25,10 +25,8 @@
       Часть проектов здесь практическая, часть сделана ради эксперимента, а часть — просто потому, что мне стало интересно: «А что, если попробовать вот так?»`,
             
       laboratory: 
-      `В Лаборатории собраны мои небольшие проекты, эксперименты и практические решения.
-        Здесь есть автоматизация, инструменты, игры и просто идеи, которые мне было интересно превратить во что-то работающее.
-
-        <a href="https://datalens.yandex/0w26s5wwwfwqj?_theme=dark" target="_blank" rel="noopener noreferrer">Открыть Лабораторию в DataLens →</a>`,
+      `Профессиональные и личные проекты собраны в новом портфолио.
+        <a href="../../?lang=ru" target="_blank" rel="noopener noreferrer">Портфолио проектов →</a>`,
 
       contacts: 
       `Если хотите связаться со мной, проще всего сделать это одним из способов ниже.
@@ -43,7 +41,7 @@
       titles: {
         analytics: "Analytics",
         about: "About Me",
-        laboratory: "Experiments",
+        laboratory: "Project Portfolio",
         contacts: "Contacts"
       },
       analytics: 
@@ -59,10 +57,8 @@
       Some of these projects are practical, some are experiments, and some exist simply because I wondered: “What if I tried this?”`,
             
       laboratory: 
-      `The Laboratory is a collection of my smaller projects, experiments, and practical solutions.
-        It includes automation, tools, games, and ideas that I simply found interesting enough to turn into something that works.
-
-        <a href="https://datalens.yandex/0w26s5wwwfwqj?_theme=dark" target="_blank" rel="noopener noreferrer">Open the Laboratory in DataLens →</a>`,
+      `My professional and personal projects are available in the new portfolio.
+        <a href="../../?lang=en" target="_blank" rel="noopener noreferrer">Project Portfolio →</a>`,
 
       contacts: 
       `If you'd like to get in touch, you can reach me through any of the options below.

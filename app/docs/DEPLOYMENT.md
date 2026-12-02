@@ -1,5 +1,7 @@
 # Сборка и публикация Portfolio 2.0
 
+Для текущей сборки базовый путь Vite — `/portfolio/`. Каталог открывается по `/portfolio/`, игровой мир — по `/portfolio/open-world/`. Оба HTML-файла собираются в `app/dist` одной командой. `npm run preview` обслуживает оба адреса с тем же префиксом. Редактор F2 проверяется по адресу мира после `npm run dev`. [Как добавить проект](HOW_TO_ADD_PROJECT.md).
+
 ## Sprint 031
 
 Корень Git-репозитория — `Portfolio/portfolio`, рабочая директория приложения — `Portfolio/portfolio/app`. Переход использует существующий `origin` (`Esaluter/portfolio`), ветку `main` и её историю. Исходная папка `Portfolio/portfolio v2` сохранена. Файлы прежней статической публикации в корне Git-репозитория сохранены на время перехода.
@@ -13,7 +15,7 @@ npm run check
 npm run preview
 ```
 
-`dev` включает F2. `check` запускает ESLint, Vitest, TypeScript и production build. `preview` раздаёт готовый `app/dist`; редактор доступен в режиме разработки. Vite использует относительный `base` в сборке, поэтому сайт может оставаться в подпапке `/portfolio/`.
+`dev` включает F2. `check` запускает ESLint, Vitest, TypeScript и production build. `preview` раздаёт готовый `app/dist`. Редактор доступен в режиме разработки.
 
 ### Раскладка мира
 

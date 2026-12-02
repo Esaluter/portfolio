@@ -87,15 +87,20 @@ describe('Sprint 010 lake and project workshop', () => {
     expect(agentSegmentIsWalkable({ x: 2900, y: 3000 }, { x: 3600, y: 3000 }, worldConfig.navigation, obstacles)).toBe(false);
   });
 
-  it('opens the reused laboratory content with exact RU/EN prompts and the real DataLens URL', () => {
-    expect(translate('ru', workshopConfig.interaction.labelKey)).toBe('Мастерская');
-    expect(translate('en', workshopConfig.interaction.labelKey)).toBe('Workshop');
-    expect(projectsConfig.laboratory.href).toBe('https://datalens.yandex/0w26s5wwwfwqj?_theme=dark');
+  it('links the workshop panel to the current portfolio in both languages', () => {
+    expect(translate('ru', workshopConfig.interaction.labelKey)).toBe('Портфолио проектов');
+    expect(translate('en', workshopConfig.interaction.labelKey)).toBe('Project Portfolio');
+    expect(projectsConfig.laboratory.href).toBe('/portfolio/');
 
     const ruMarkup = renderToStaticMarkup(<Panel panel="laboratory" lang="ru" onClose={() => undefined} />);
     const enMarkup = renderToStaticMarkup(<Panel panel="laboratory" lang="en" onClose={() => undefined} />);
-    expect(ruMarkup).toContain('Лаборатория данных');
-    expect(ruMarkup).toContain(projectsConfig.laboratory.href!.replaceAll('&', '&amp;'));
-    expect(enMarkup).toContain('Data Laboratory');
+    expect(ruMarkup).toContain('Портфолио проектов');
+    expect(ruMarkup).toContain('/portfolio/?lang=ru');
+    expect(ruMarkup).toContain('Откройте каталог профессиональных и личных проектов');
+    expect(ruMarkup.match(/<a\b/g)).toHaveLength(1);
+    expect(enMarkup).toContain('Project Portfolio');
+    expect(enMarkup).toContain('/portfolio/?lang=en');
+    expect(enMarkup).toContain('Explore a collection of professional and personal projects');
+    expect(enMarkup.match(/<a\b/g)).toHaveLength(1);
   });
 });

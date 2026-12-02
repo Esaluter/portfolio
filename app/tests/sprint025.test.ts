@@ -47,11 +47,11 @@ describe('Sprint 025 jungle assets and animals foundation', () => {
     expect(Object.fromEntries(Object.entries(animalTypesConfig.fox.animations).map(([key, value]) => [key, value.frameCount])))
       .toEqual({ idle: 7, walk: 8, run: 8, sit: 6, sleep: 7 });
     expect(assetsConfig.animals).toMatchObject({
-      'fox-idle': '/assets/animals/fox/fox-idle.png',
-      'fox-walk': '/assets/animals/fox/fox-walk.png',
-      'fox-run': '/assets/animals/fox/fox-run.png',
-      'fox-sit': '/assets/animals/fox/fox-sit.png',
-      'fox-sleep': '/assets/animals/fox/fox-sleep.png',
+      'fox-idle': '/portfolio/assets/animals/fox/fox-idle.png',
+      'fox-walk': '/portfolio/assets/animals/fox/fox-walk.png',
+      'fox-run': '/portfolio/assets/animals/fox/fox-run.png',
+      'fox-sit': '/portfolio/assets/animals/fox/fox-sit.png',
+      'fox-sleep': '/portfolio/assets/animals/fox/fox-sleep.png',
     });
   });
 

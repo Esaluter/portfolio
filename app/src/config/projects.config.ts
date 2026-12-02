@@ -1,4 +1,5 @@
 import { assetsConfig } from './assets.config';
+import { siteBase } from './sitePaths';
 import type { PanelId, SceneId } from './types';
 
 export type ProjectId = 'snake'|'warehouse'|'uselessBox'|'cinema'|'hunters'|'moneyButton'|'analytics'|'laboratory'|'github'|'about'|'contacts';
@@ -23,7 +24,7 @@ export const projectsConfig: Record<ProjectId,ProjectConfig> = {
   hunters:{id:'hunters',titleKey:'project.hunters.title',descriptionKey:'project.hunters.desc',scene:'festival-hollow',interactionId:'hunters',kind:'local',href:assetsConfig.legacyApps.hunters},
   moneyButton:{id:'moneyButton',titleKey:'project.moneyButton.title',descriptionKey:'project.moneyButton.desc',scene:'festival-hollow',interactionId:'money-button',kind:'local',href:assetsConfig.legacyApps.moneyButton},
   analytics:{id:'analytics',titleKey:'project.analytics.title',descriptionKey:'project.analytics.desc',scene:'technology-quarter',interactionId:'analytics',kind:'external',href:'https://datalens.yandex/tjwdh9gz68q6d?_theme=dark'},
-  laboratory:{id:'laboratory',titleKey:'project.laboratory.title',descriptionKey:'project.laboratory.desc',scene:'technology-quarter',interactionId:'laboratory',kind:'external',href:'https://datalens.yandex/0w26s5wwwfwqj?_theme=dark'},
+  laboratory:{id:'laboratory',titleKey:'project.laboratory.title',descriptionKey:'location.workshop.desc',scene:'technology-quarter',interactionId:'laboratory',kind:'external',href:siteBase},
   github:{id:'github',titleKey:'project.github.title',descriptionKey:'project.github.desc',scene:'technology-quarter',interactionId:'github',kind:'external',href:'https://github.com/Esaluter'},
 };
 

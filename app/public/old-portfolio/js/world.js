@@ -279,7 +279,7 @@ window.PortfolioMap = window.PortfolioMap || {};
       interactionPoint: { x: 948, y: 246 },
       label: { x: 1045, y: 38 },
       category: "major",
-      action: { type: "internal", href: "pages/experiments.html" }
+      action: { type: "internal", href: "../" }
     }
   ];
 

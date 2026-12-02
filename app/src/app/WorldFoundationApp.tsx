@@ -14,14 +14,16 @@ import { emitGameEvent, onGameEvent } from '../game/events';
 import { isWaterPreviewMode } from '../game/previewMode';
 import { panelStateReducer } from '../game/systems/panelState';
 import { saveFoundationPosition } from '../game/systems/foundationReturnState';
-import { loadSave, patchSave } from '../game/systems/saveState';
+import { patchSave } from '../game/systems/saveState';
+import { siteBase } from '../config/sitePaths';
+import { readSiteLanguage, saveSiteLanguage } from '../i18n/siteLanguage';
 import { translate as tr } from '../i18n/translations';
 import { isWorldEditorAvailable, type EditorCommand, type EditorUiState } from '../game/systems/worldEditorModel';
 import type { WorldLoadState } from '../game/createGame';
 
 export function WorldFoundationApp() {
   const waterPreview = isWaterPreviewMode();
-  const [lang, setLang] = useState<Lang>(() => new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : (loadSave()?.language ?? 'ru'));
+  const [lang, setLang] = useState<Lang>(readSiteLanguage);
   const [position, setPosition] = useState<WorldMapPosition | null>(null);
   const [panel, dispatchPanel] = useReducer(panelStateReducer, null as PanelId);
   const [mapOpen, setMapOpen] = useState(false);
@@ -55,11 +57,10 @@ export function WorldFoundationApp() {
     return () => { window.clearInterval(timer); removeEventListener('pagehide', save); save(); };
   }, []);
   useEffect(() => {
-    document.documentElement.lang = lang;
+    saveSiteLanguage(lang);
     const url = new URL(location.href);
     url.searchParams.set('lang', lang);
     history.replaceState({}, '', url);
-    patchSave({ language: lang });
   }, [lang]);
   useEffect(() => {
     (window as Window & { __portfolioGame?: { events: { emit: (name: string, value: boolean) => void } } })
@@ -128,6 +129,7 @@ export function WorldFoundationApp() {
       <strong>{waterPreview ? 'Living Water' : 'World Foundation'}</strong>
       <span>{waterPreview ? 'Material preview · Sprint 007' : (lang === 'ru' ? 'WASD / стрелки · Shift — бег · клик' : 'WASD / arrows · Shift to run · click')}</span>
       {!waterPreview && position && <output>x {Math.round(position.x)} · y {Math.round(position.y)}</output>}
+      {!waterPreview && <a className="foundation-catalog" href={`${siteBase}?lang=${lang}`} target="_blank" rel="noopener noreferrer">{tr(lang, 'portfolio.title')} ↗</a>}
     </aside>
     {!waterPreview && <div className={`interaction-prompt ${prompt && !panel && !mapOpen ? 'visible' : ''}`}><kbd>E</kbd><span>{prompt ? tr(lang, prompt) : ''}</span></div>}
     {panel && <Panel panel={panel} lang={lang} onClose={() => dispatchPanel({ type: 'close' })} />}

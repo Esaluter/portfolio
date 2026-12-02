@@ -1,0 +1,659 @@
+[
+  {
+    "id": "open-world",
+    "published": true,
+    "featured": true,
+    "order": 4,
+    "title": {
+      "ru": "Portfolio 2.0 · Открытый мир",
+      "en": "Portfolio 2.0 · Open World"
+    },
+    "summary": {
+      "ru": "Интерактивное портфолио, по которому можно пройтись вместе с енотом.",
+      "en": "An interactive portfolio you can explore alongside a raccoon."
+    },
+    "description": {
+      "ru": "Перемещайтесь по игровой карте, исследуйте биомы и открывайте проекты через интерактивные объекты. Интерфейс адаптируется к размеру экрана и поддерживает русский и английский языки. Карта настраивается в редакторах мира и рельефа.",
+      "en": "Move around the game map, explore biomes, and launch projects through interactive objects. The interface adapts to different screen sizes and supports Russian and English. The map is configured in world and terrain editors."
+    },
+    "tags": [
+      "web",
+      "games",
+      "experiments"
+    ],
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Phaser 3",
+      "Vite"
+    ],
+    "images": [
+      {
+        "src": "images/projects/open-world/cover.webp",
+        "alt": {
+          "ru": "Стартовая область игрового мира",
+          "en": "The world’s starting area"
+        }
+      },
+      {
+        "src": "images/projects/open-world/meadow.png",
+        "alt": {
+          "ru": "Луговая местность в ранней сборке",
+          "en": "Meadow terrain in an early build"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "open-world/"
+      },
+      {
+        "label": {
+          "ru": "Исходный код",
+          "en": "Source code"
+        },
+        "href": "https://github.com/Esaluter/portfolio"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-08-22"
+  },
+  {
+    "id": "nasa-observatory",
+    "published": true,
+    "featured": true,
+    "order": 2,
+    "title": {
+      "ru": "NASA Observatory — Окно во Вселенную",
+      "en": "NASA Observatory — Window to the Universe"
+    },
+    "summary": {
+      "ru": "Интерактивная цифровая обсерватория на основе открытых материалов NASA.",
+      "en": "An interactive digital observatory built around openly available NASA materials."
+    },
+    "description": {
+      "ru": "Личный эксперимент объединяет открытые данные и научные материалы NASA, веб-технологии и инструменты ИИ. В архиве можно познакомиться с галактиками, туманностями, планетами и другими астрономическими объектами и явлениями.",
+      "en": "This personal experiment combines openly available NASA data and scientific materials with web technologies and AI tools. The archive introduces galaxies, nebulae, planets, and other astronomical objects and phenomena."
+    },
+    "tags": [
+      "web",
+      "experiments",
+      "ai"
+    ],
+    "images": [
+      {
+        "src": "images/projects/nasa-observatory/cover.webp",
+        "alt": {
+          "ru": "Главный экран обсерватории",
+          "en": "Observatory home screen"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "https://esaluter.github.io/observatory/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-11-06"
+  },
+  {
+    "id": "warehouse-simulator",
+    "published": true,
+    "featured": false,
+    "order": 30,
+    "title": {
+      "ru": "Симулятор склада",
+      "en": "Warehouse Simulator"
+    },
+    "summary": {
+      "ru": "Браузерный симулятор управления складом: поток заказов, персонал и узкие места.",
+      "en": "A browser-based warehouse management simulator focused on order flow, staffing, and bottlenecks."
+    },
+    "description": {
+      "ru": "Распределяйте сотрудников между приёмкой, размещением, сборкой, упаковкой и отгрузкой. Следите за загрузкой буферов и соблюдением SLA, внедряйте улучшения и реагируйте на случайные события.",
+      "en": "Assign staff across receiving, putaway, picking, packing, and shipping. Monitor buffer capacity and SLA performance, make upgrades, and respond to random events."
+    },
+    "tags": [
+      "games",
+      "analytics",
+      "web"
+    ],
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "images": [
+      {
+        "src": "images/projects/warehouse-simulator/cover.webp",
+        "alt": {
+          "ru": "Панель управления складом",
+          "en": "Warehouse management dashboard"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "warehouse-simulator/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-08-23"
+  },
+  {
+    "id": "useless-box",
+    "published": true,
+    "featured": false,
+    "order": 40,
+    "title": {
+      "ru": "The Most Useless Box",
+      "en": "The Most Useless Box"
+    },
+    "summary": {
+      "ru": "Браузерная коробка, которая сама выключает свой тумблер.",
+      "en": "A browser-based box that turns off its own switch."
+    },
+    "description": {
+      "ru": "Щёлкните тумблером, и механическая лапа вернёт его в исходное положение. У коробки есть варианты оформления, случайные реакции, музыка и звуковые эффекты. Интерфейс доступен на русском и английском.",
+      "en": "Flip the switch and a mechanical arm flips it back. The box has selectable themes, randomized reactions, music, and sound effects. The interface is available in Russian and English."
+    },
+    "tags": [
+      "web",
+      "experiments"
+    ],
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "images": [
+      {
+        "src": "images/projects/useless-box/cover.webp",
+        "alt": {
+          "ru": "Коробка и её тумблер",
+          "en": "The box and its toggle switch"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "useless-box/"
+      },
+      {
+        "label": {
+          "ru": "Версия на AI Studio",
+          "en": "AI Studio version"
+        },
+        "href": "https://the-most-useless-box.ai.studio/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-11-15"
+  },
+  {
+    "id": "ai-cinema",
+    "published": true,
+    "featured": false,
+    "order": 50,
+    "title": {
+      "ru": "AI Cinema · Кинотеатр",
+      "en": "AI Cinema"
+    },
+    "summary": {
+      "ru": "Авторская медиатека видео, музыки, изображений и экспериментов с ИИ.",
+      "en": "A personal media library of videos, music, images, and AI experiments."
+    },
+    "tags": [
+      "ai",
+      "creative",
+      "web"
+    ],
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "images": [
+      {
+        "src": "images/projects/ai-cinema/cover.jpg",
+        "alt": {
+          "ru": "Кадр из фильма «Еноткорп. Начало»",
+          "en": "A still from Enotcorp: The Beginning"
+        }
+      },
+      {
+        "src": "images/projects/ai-cinema/landing.jpg",
+        "alt": {
+          "ru": "Кадр из Neon Landing",
+          "en": "A still from Neon Landing"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "cinema/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-09-05",
+    "description": {
+      "ru": "В двуязычном каталоге можно фильтровать работы и открывать отдельные карточки с медиа и материалами о процессе создания.",
+      "en": "The bilingual catalog lets visitors filter the collection and open individual project pages with media and notes on the creative process."
+    }
+  },
+  {
+    "id": "analytics-center",
+    "published": true,
+    "featured": false,
+    "order": 60,
+    "title": {
+      "ru": "Аналитический центр",
+      "en": "Analytics Center"
+    },
+    "summary": {
+      "ru": "Дашборд в Yandex DataLens с учебными и практическими работами по аналитике данных.",
+      "en": "A Yandex DataLens dashboard showcasing learning and practical projects in data analytics."
+    },
+    "tags": [
+      "analytics"
+    ],
+    "technologies": [
+      "Yandex DataLens"
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "https://datalens.yandex/tjwdh9gz68q6d?_theme=dark"
+      }
+    ],
+    "illustration": "analytics",
+    "description": {
+      "ru": "В дашборде собраны интерактивные визуализации, срезы данных и примеры аналитических задач из учебных и практических проектов.",
+      "en": "The dashboard brings together interactive visualizations, data breakdowns, and examples of analysis from learning and practical projects."
+    },
+    "projectType": "personal",
+    "date": "2026-02-01"
+  },
+  {
+    "id": "api-integration-kit",
+    "published": true,
+    "featured": false,
+    "order": 80,
+    "title": {
+      "ru": "RACCOONCORP API Integration Kit",
+      "en": "RACCOONCORP API Integration Kit"
+    },
+    "summary": {
+      "ru": "Набор Python-шаблонов для интеграции с ИИ-сервисами, Telegram, Google Таблицами и HTTP API.",
+      "en": "A set of Python templates for integrating with AI services, Telegram, Google Sheets, and HTTP APIs."
+    },
+    "tags": [
+      "ai",
+      "api",
+      "automation"
+    ],
+    "technologies": [
+      "Python"
+    ],
+    "projectType": "personal",
+    "illustration": "api",
+    "description": {
+      "ru": "Шаблоны служат основой для автоматизации задач, в которых нужно связать внешние API, сообщения в Telegram и данные в Google Таблицах.",
+      "en": "The templates provide a starting point for automating workflows that connect external APIs, Telegram messages, and data in Google Sheets."
+    },
+    "date": "2026-11-18"
+  },
+  {
+    "id": "snake",
+    "published": true,
+    "featured": false,
+    "order": 90,
+    "title": {
+      "ru": "Змейка",
+      "en": "Snake"
+    },
+    "summary": {
+      "ru": "Классическая браузерная «Змейка» с локальной таблицей десяти лучших результатов.",
+      "en": "A browser version of the classic Snake arcade game with a local top-ten leaderboard."
+    },
+    "tags": [
+      "games",
+      "web"
+    ],
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "images": [
+      {
+        "src": "images/projects/snake/cover.webp",
+        "alt": {
+          "ru": "Экран браузерной аркады",
+          "en": "Browser arcade screen"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "snake/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-08-22",
+    "description": {
+      "ru": "Змейка переходит на противоположную сторону поля при пересечении границы. Игра сохраняет рекорды локально и поддерживает русский и английский языки. Игровое поле отрисовывается на Canvas.",
+      "en": "The snake reappears on the opposite side when it crosses the edge of the board. The game saves high scores locally and supports Russian and English. The board is rendered with Canvas."
+    }
+  },
+  {
+    "id": "dark-fantasy",
+    "published": true,
+    "featured": false,
+    "order": 100,
+    "title": {
+      "ru": "Охотники · Dark Fantasy",
+      "en": "Hunters · Dark Fantasy"
+    },
+    "summary": {
+      "ru": "Интерактивная браузерная история о двух охотниках, расследующих нападения загадочного зверя.",
+      "en": "An interactive browser story about two hunters investigating attacks by a mysterious beast."
+    },
+    "tags": [
+      "games",
+      "creative"
+    ],
+    "images": [
+      {
+        "src": "images/projects/dark-fantasy/cover.webp",
+        "alt": {
+          "ru": "Начальный экран интерактивной истории",
+          "en": "Interactive story opening screen"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "ohotniki_dark_fantasy/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-09-05",
+    "description": {
+      "ru": "В «Звере из старого леса» игрок исследует мир, разговаривает с персонажами, ищет улики и сражается с нечистью. Версия 0.1 создана как эксперимент с разработкой игр при помощи ИИ.",
+      "en": "In The Beast of the Old Forest, players explore the world, talk to characters, search for clues, and fight supernatural creatures. Version 0.1 was built as an experiment in AI-assisted game development."
+    }
+  },
+  {
+    "id": "money-button",
+    "published": true,
+    "featured": false,
+    "order": 110,
+    "title": {
+      "ru": "Денежная кнопка",
+      "en": "Money Button"
+    },
+    "summary": {
+      "ru": "Браузерный эксперимент, в котором одно нажатие генерирует виртуальные деньги.",
+      "en": "A browser experiment that generates virtual money with a single click."
+    },
+    "tags": [
+      "experiments",
+      "web"
+    ],
+    "images": [
+      {
+        "src": "images/projects/money-button/cover.webp",
+        "alt": {
+          "ru": "Интерфейс денежной кнопки",
+          "en": "Money Button interface"
+        }
+      }
+    ],
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть проект",
+          "en": "Open project"
+        },
+        "href": "m_button/"
+      }
+    ],
+    "projectType": "personal",
+    "date": "2026-09-02",
+    "description": {
+      "ru": "При каждом нажатии кнопка рассчитывает случайную сумму и прибавляет её к общему виртуальному балансу. Интерфейс показывает, сколько удалось накопить.",
+      "en": "Each click generates a random amount and adds it to the virtual balance. The interface shows the accumulated total."
+    }
+  },
+  {
+    "id": "telegram-expense-bot",
+    "published": true,
+    "featured": false,
+    "order": 120,
+    "title": {
+      "ru": "Telegram-бот для учёта расходов",
+      "en": "Telegram Expense Tracking Bot"
+    },
+    "summary": {
+      "ru": "Telegram-бот для регистрации расходов и просмотра дневных и недельных сводок.",
+      "en": "A Telegram bot for recording expenses and viewing daily and weekly reports."
+    },
+    "description": {
+      "ru": "Бот пошагово запрашивает данные об операции, предлагает выбрать статью расходов, подразделение и способ оплаты, затем сохраняет запись в Google Таблицах через API. Сводки за день и неделю доступны в Telegram.",
+      "en": "The bot guides users through each transaction, asking for an expense category, department, and payment method before saving the entry to Google Sheets via an API. Daily and weekly reports are available in Telegram."
+    },
+    "tags": [
+      "automation",
+      "api"
+    ],
+    "technologies": [
+      "Python",
+      "Telegram Bot API",
+      "Google Apps Script",
+      "Google Sheets"
+    ],
+    "illustration": "automation",
+    "links": [
+      {
+        "label": {
+          "ru": "Исходный код",
+          "en": "Source code"
+        },
+        "href": "https://github.com/Esaluter/finance_bot_v2"
+      }
+    ],
+    "projectType": "professional",
+    "date": "2026-08-01"
+  },
+  {
+    "id": "street-industrial-zone-analysis",
+    "published": true,
+    "featured": false,
+    "order": 130,
+    "title": {
+      "ru": "Геоанализ улиц и промышленных зон",
+      "en": "Geospatial Analysis of Streets and Industrial Zones"
+    },
+    "summary": {
+      "ru": "Python-инструмент для поиска улиц, которые пересекают промышленные зоны или проходят рядом с ними.",
+      "en": "A Python tool for finding streets that cross or run near industrial zones."
+    },
+    "description": {
+      "ru": "Скрипт выделяет промышленные зоны по данным OpenStreetMap и анализирует уличную сеть с помощью GeoPandas. Пространственные пересечения и буферные зоны помогают найти подходящие улицы, а результаты выгружаются в Excel.",
+      "en": "The script identifies industrial zones from OpenStreetMap data and analyzes the street network with GeoPandas. Spatial intersections and buffers identify relevant streets, and the results are exported to Excel."
+    },
+    "tags": [
+      "analytics",
+      "automation"
+    ],
+    "technologies": [
+      "Python",
+      "GeoPandas",
+      "OpenStreetMap",
+      "Excel"
+    ],
+    "illustration": "analytics",
+    "links": [
+      {
+        "label": {
+          "ru": "Исходный код",
+          "en": "Source code"
+        },
+        "href": "https://github.com/Esaluter/geoparser_v1"
+      }
+    ],
+    "projectType": "professional",
+    "date": "2026-08-02"
+  },
+  {
+    "id": "real-estate-risk-monitoring",
+    "published": true,
+    "featured": true,
+    "order": 1,
+    "title": {
+      "ru": "Система интеллектуального мониторинга событий и рисков объектов недвижимости",
+      "en": "Intelligent Monitoring of Property Incidents and Risks"
+    },
+    "summary": {
+      "ru": "Система собирает новости о происшествиях и выявляет потенциальные риски для объектов недвижимости.",
+      "en": "A system that collects incident reports and identifies potential risks to real estate assets."
+    },
+    "description": {
+      "ru": "Модульная система собирает сообщения о происшествиях, анализирует их с помощью Gemini и GigaChat и сопоставляет сведения с реестром недвижимости. Для уточнения объектов используется кадастровый поиск через НСПД. Система формирует аналитические отчёты и включает Telegram-ботов.",
+      "en": "The modular system collects incident reports, analyzes them with Gemini and GigaChat, and matches the findings against a property register. It uses Russia’s National Spatial Data System for cadastral searches. The system produces analytical reports and includes Telegram bots."
+    },
+    "tags": [
+      "ai",
+      "automation",
+      "analytics"
+    ],
+    "technologies": [
+      "Telegram",
+      "Gemini",
+      "GigaChat",
+      "НСПД"
+    ],
+    "illustration": "ai",
+    "links": [
+      {
+        "label": {
+          "ru": "Презентация проекта",
+          "en": "Project presentation"
+        },
+        "href": "https://docs.google.com/presentation/d/19pUDEH0PB4bb0YnZoqYOz-ImXlwVmgSJznPdyPvDxnM/edit?slide=id.p#slide=id.p"
+      }
+    ],
+    "projectType": "professional",
+    "date": "2026-10-15"
+  },
+  {
+    "id": "vk-event-assistant",
+    "published": true,
+    "featured": true,
+    "order": 3,
+    "title": {
+      "ru": "VK Event Assistant — бот-органайзер",
+      "en": "VK Event Assistant"
+    },
+    "summary": {
+      "ru": "Бот-органайзер для планирования событий в групповой беседе VK.",
+      "en": "An event planning bot for VK group chats."
+    },
+    "description": {
+      "ru": "В беседе можно добавить разовое или ежегодное событие, посмотреть, сколько до него осталось, и настроить поздравление. Бот также поддерживает развлекательные команды. Данные хранятся в Google Таблицах, доступ к ним организован через Google Apps Script.",
+      "en": "Chat members can add one-off or annual events, see the time remaining, and set up a greeting. The bot also supports entertainment commands. Data is stored in Google Sheets and accessed through Google Apps Script."
+    },
+    "tags": [
+      "automation",
+      "api"
+    ],
+    "technologies": [
+      "Python",
+      "VK API",
+      "Google Apps Script",
+      "Google Sheets"
+    ],
+    "illustration": "automation",
+    "links": [
+      {
+        "label": {
+          "ru": "Презентация проекта",
+          "en": "Project presentation"
+        },
+        "href": "https://docs.google.com/presentation/d/1nCWkRHD_M1vpQtAThbL9VgYY_CHBMXCjX6uNYKf8KZY/edit?slide=id.p#slide=id.p"
+      }
+    ],
+    "projectType": "professional",
+    "date": "2026-11-22"
+  },
+  {
+    "id": "habit-productivity-tracker",
+    "published": true,
+    "featured": false,
+    "order": 160,
+    "title": {
+      "ru": "Интерактивный трекер привычек и продуктивности",
+      "en": "Interactive Habit and Productivity Tracker"
+    },
+    "summary": {
+      "ru": "Трекер привычек в Google Таблицах с автоматическим подсчётом прогресса и недельной аналитикой.",
+      "en": "A Google Sheets habit tracker with automatic progress calculations and weekly analytics."
+    },
+    "description": {
+      "ru": "Трекер разработан на заказ по референсу. Он визуализирует выполнение привычек, автоматически рассчитывает прогресс, показывает недельные итоги и включает дневник для ежедневных заметок.",
+      "en": "Built to order from a reference, the tracker visualizes habit completion, calculates progress automatically, and shows weekly results. It also includes a journal for daily notes."
+    },
+    "tags": [
+      "analytics",
+      "automation"
+    ],
+    "technologies": [
+      "Google Sheets"
+    ],
+    "illustration": "analytics",
+    "links": [
+      {
+        "label": {
+          "ru": "Открыть трекер",
+          "en": "Open tracker"
+        },
+        "href": "https://docs.google.com/spreadsheets/d/1P6m0ZV1XlcRE0waOnv5POJnqkkEoxioxhiRWyJ8jJMo/edit?gid=0#gid=0"
+      }
+    ],
+    "projectType": "professional",
+    "date": "2026-03-01"
+  }
+]

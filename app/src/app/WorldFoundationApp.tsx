@@ -143,9 +143,10 @@ export function WorldFoundationApp() {
     {!waterPreview && <div className={`interaction-prompt ${prompt && !panel && !mapOpen ? 'visible' : ''}`}><kbd>E</kbd><span>{prompt ? tr(lang, prompt) : ''}</span></div>}
     {panel && <Panel panel={panel} lang={lang} onClose={() => dispatchPanel({ type: 'close' })} />}
     {welcomeOpen && !waterPreview && <WelcomeDialog lang={lang} onClose={closeWelcome} />}
-    {quickOpen && !waterPreview && <QuickNavigationPanel lang={lang} destinations={quickDestinations} onTravel={quickTravel} onClose={() => setQuickOpen(false)} />}
     {!waterPreview && <MobileNotice lang={lang} />}
-    {!waterPreview && <AnalyticsPrivacy lang={lang} />}
+    {!waterPreview && <AnalyticsPrivacy lang={lang} renderControl={quickOpen ? control =>
+      <QuickNavigationPanel lang={lang} destinations={quickDestinations} onTravel={quickTravel} onClose={() => setQuickOpen(false)} analyticsSettings={control} />
+      : undefined} />}
     {editorAvailable && editorOpen && !editorLoading && editorState && <WorldEditorPanel lang={lang} state={editorState} onCommand={editorCommand} onExit={() => setEditor(false)} />}
   </main>;
 }

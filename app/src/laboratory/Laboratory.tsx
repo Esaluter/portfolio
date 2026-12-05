@@ -178,7 +178,6 @@ function ProjectDetails({ project, lang, close }: { project: Project; lang: Lang
         <span className="copy-status" role="status">{copyState === 'copied' ? words.copied : copyState === 'error' ? words.copyError : ''}</span>
       </>}
       {copyState === 'error' && !zoomed && <input className="permalink ym-disable-keys ym-hide-content" aria-label={words.copyLink} value={permalink} readOnly onFocus={event => event.currentTarget.select()} />}
-      <AnalyticsPrivacy lang={lang} embedded />
     </div>
   </dialog>;
 }
@@ -318,16 +317,19 @@ export function Laboratory({ status, projects = emptyProjects }: { status: 'load
         {status === 'error' && <p className="status" role="alert">{words.error} <button type="button" onClick={() => location.reload()}>{words.retry}</button></p>}
       </section>
     </main>
-    <footer className="site-footer">
+    <AnalyticsPrivacy lang={lang} renderControl={({ open, label, dialogId }) => <footer className="site-footer">
       <div className="frame footer-row">
         <span>© {words.footerAuthor} | {new Date().getFullYear()}</span>
         <nav aria-label={words.navigation}>
           <NewTabLink href={contact[1].href}>Telegram</NewTabLink>
           <NewTabLink href={github}>GitHub</NewTabLink>
+          <a href={`#${dialogId}`} aria-haspopup="dialog" onClick={event => {
+            event.preventDefault();
+            open();
+          }}>{label}</a>
         </nav>
       </div>
-    </footer>
-    <AnalyticsPrivacy lang={lang} />
+    </footer>} />
     {selected && <ProjectDetails key={selected.id} project={selected} lang={lang} close={closeProject} />}
   </>;
 }

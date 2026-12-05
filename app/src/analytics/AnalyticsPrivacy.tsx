@@ -1,4 +1,4 @@
-import { useId, useRef, useSyncExternalStore } from 'react';
+import { useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import type { Lang } from '../config/types';
 import { analytics } from './metrica';
 import './privacy.css';
@@ -32,27 +32,31 @@ const copy = {
   },
 };
 
-export function AnalyticsPrivacy({ lang, embedded = false }: { lang: Lang; embedded?: boolean }) {
+export function AnalyticsPrivacy({ lang, renderControl }: {
+  lang: Lang;
+  renderControl?: (control: { open: () => void; label: string; dialogId: string }) => ReactNode;
+}) {
   const words = copy[lang];
   const consent = useSyncExternalStore(analytics.subscribe, analytics.getConsent, () => null);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
+  const dialogId = useId();
 
   function choose(value: 'granted' | 'denied') {
     analytics.setConsent(value);
     dialog.current?.close();
   }
 
-  return <div className={embedded ? 'analytics-privacy analytics-privacy-inline' : 'analytics-privacy analytics-privacy-corner'}>
-    {!embedded && consent === null && <aside className="analytics-notice" aria-label={words.title}>
+  return <>
+    {renderControl?.({ open: () => dialog.current?.showModal(), label: words.settings, dialogId })}
+    {consent === null && <aside className="analytics-privacy analytics-notice" aria-label={words.title}>
       <p>{words.notice}</p>
       <div className="analytics-actions">
         <button type="button" onClick={() => choose('granted')}>{words.accept}</button>
         <button type="button" onClick={() => choose('denied')}>{words.deny}</button>
       </div>
     </aside>}
-    <button className="analytics-settings" type="button" onClick={() => dialog.current?.showModal()}>{words.settings}</button>
-    <dialog ref={dialog} className="analytics-policy" aria-labelledby={title} onKeyDown={event => event.stopPropagation()}
+    <dialog ref={dialog} id={dialogId} className="analytics-privacy analytics-policy" aria-labelledby={title} onKeyDown={event => event.stopPropagation()}
       onCancel={event => event.stopPropagation()}>
       <h2 id={title}>{words.title}</h2>
       <p>{words.purpose}</p>
@@ -65,5 +69,5 @@ export function AnalyticsPrivacy({ lang, embedded = false }: { lang: Lang; embed
         <button type="button" onClick={() => dialog.current?.close()}>{words.close}</button>
       </div>
     </dialog>
-  </div>;
+  </>;
 }

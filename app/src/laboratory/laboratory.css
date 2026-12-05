@@ -94,6 +94,7 @@ figcaption { display: flex; align-items: center; flex-wrap: wrap; justify-conten
 .copy-status:not(:empty) { display: block; margin-top: 9px; color: var(--muted); font-size: .875rem; }
 .permalink { width: 100%; margin-top: 8px; padding: 8px; color: inherit; background: #181818; border: 1px solid var(--line); }
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+.site-footer:has(+ .analytics-notice) { margin-bottom: 8rem; }
 .footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding-block: 16px; }
 .footer-row nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .dialog-summary, .description { line-height: 1.6; }

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { AnalyticsPrivacy } from '../analytics/AnalyticsPrivacy';
+import { analytics } from '../analytics/metrica';
 import { quickNavigationForLayout, type Lang, type PanelId, type QuickNavigationDestination } from '../config';
 import { GameCanvas } from '../components/GameCanvas';
 import { Panel } from '../components/Panel';
@@ -37,6 +39,9 @@ export function WorldFoundationApp() {
   const editorAvailable = isWorldEditorAvailable() && !waterPreview && worldLoad.stage === 'ready';
   const quickDestinations = editorState ? quickNavigationForLayout(editorState.layout) : [];
   const latestPosition = useRef<WorldMapPosition | null>(null);
+  useEffect(() => {
+    if (!waterPreview) analytics.view({ kind: 'world' });
+  }, [waterPreview]);
   useEffect(() => {
     const cleanups = [
       onGameEvent('ui:position', ({ x, y, view }) => setPosition({ x, y, view })),
@@ -121,7 +126,11 @@ export function WorldFoundationApp() {
     {!waterPreview && <WorldLoadingScreen state={worldLoad} onRetry={() => location.reload()} />}
     <PerformanceProbe position={position} editor={editorOpen} />
     {editorAvailable && <button className="world-editor-toggle" disabled={editorLoading} onClick={() => setEditor(!editorOpen)}>{editorLoading ? 'F2 · LOADING…' : 'F2 · EDIT'}</button>}
-    {!waterPreview && <button className="foundation-language" onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')} aria-label={tr(lang, 'aria.lang')}>{lang.toUpperCase()}</button>}
+    {!waterPreview && <button className="foundation-language" onClick={() => {
+      const next = lang === 'ru' ? 'en' : 'ru';
+      setLang(next);
+      analytics.goal('language_change', { language: next === 'ru' ? 'RU' : 'EN' });
+    }} aria-label={tr(lang, 'aria.lang')}>{lang.toUpperCase()}</button>}
     {!waterPreview && <button className="foundation-info" onClick={() => { setQuickOpen(false); setWelcomeOpen(true); }} aria-label={tr(lang, 'info.open')}>ⓘ</button>}
     {!waterPreview && <button className="foundation-quick-toggle" onClick={openQuickNavigation} aria-label={tr(lang, 'quick.title')}>⌖ <span>{tr(lang, 'quick.toggle')}</span></button>}
     {!waterPreview && <WorldMap lang={lang} position={position} layout={editorState?.layout} largeOpen={mapOpen} onOpenLarge={() => { dispatchPanel({ type: 'close' }); setMapOpen(true); }} onCloseLarge={() => setMapOpen(false)} onOpenPanel={openPanel} />}
@@ -136,6 +145,7 @@ export function WorldFoundationApp() {
     {welcomeOpen && !waterPreview && <WelcomeDialog lang={lang} onClose={closeWelcome} />}
     {quickOpen && !waterPreview && <QuickNavigationPanel lang={lang} destinations={quickDestinations} onTravel={quickTravel} onClose={() => setQuickOpen(false)} />}
     {!waterPreview && <MobileNotice lang={lang} />}
+    {!waterPreview && <AnalyticsPrivacy lang={lang} />}
     {editorAvailable && editorOpen && !editorLoading && editorState && <WorldEditorPanel lang={lang} state={editorState} onCommand={editorCommand} onExit={() => setEditor(false)} />}
   </main>;
 }

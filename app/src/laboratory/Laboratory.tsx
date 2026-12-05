@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { AnalyticsPrivacy } from '../analytics/AnalyticsPrivacy';
+import { analytics } from '../analytics/metrica';
 import { cottagePanelConfig } from '../config/cottagePanel.config';
 import { openWorldPath, siteBase } from '../config/sitePaths';
 import type { Lang } from '../config/types';
@@ -111,6 +113,7 @@ function ProjectDetails({ project, lang, close }: { project: Project; lang: Lang
     try {
       await navigator.clipboard.writeText(permalink);
       setCopyState('copied');
+      analytics.goal('project_link_copy', { project_id: project.id });
     } catch {
       setCopyState('error');
     }
@@ -123,6 +126,7 @@ function ProjectDetails({ project, lang, close }: { project: Project; lang: Lang
 
   function enterZoom() {
     setZoom(true);
+    analytics.goal('gallery_open', { project_id: project.id });
     requestAnimationFrame(() => unzoomButton.current?.focus());
   }
 
@@ -160,13 +164,21 @@ function ProjectDetails({ project, lang, close }: { project: Project; lang: Lang
         <Tags project={project} lang={lang} />
         {!!project.technologies?.length && <p className="technologies">{project.technologies.join(' · ')}</p>}
         <div className="project-links">
-          {project.links?.map((link, index) =>
-            <NewTabLink key={index} href={projectLinkHref(link.href, lang)!}>{localize(link.label, lang)} ↗</NewTabLink>)}
+          {project.links?.map((link, index) => {
+            const href = projectLinkHref(link.href, lang)!;
+            const track = () => {
+              if (new URL(href, location.origin).origin !== location.origin) {
+                analytics.goal('project_external_click', { project_id: project.id });
+              }
+            };
+            return <NewTabLink key={index} href={href} onClick={track} onAuxClick={event => { if (event.button === 1) track(); }}>{localize(link.label, lang)} ↗</NewTabLink>;
+          })}
           <button type="button" onClick={copyLink}>{words.copyLink}</button>
         </div>
         <span className="copy-status" role="status">{copyState === 'copied' ? words.copied : copyState === 'error' ? words.copyError : ''}</span>
-        {copyState === 'error' && <input className="permalink" aria-label={words.copyLink} value={permalink} readOnly onFocus={event => event.currentTarget.select()} />}
       </>}
+      {copyState === 'error' && !zoomed && <input className="permalink ym-disable-keys ym-hide-content" aria-label={words.copyLink} value={permalink} readOnly onFocus={event => event.currentTarget.select()} />}
+      <AnalyticsPrivacy lang={lang} embedded />
     </div>
   </dialog>;
 }
@@ -178,6 +190,11 @@ export function Laboratory({ status, projects = emptyProjects }: { status: 'load
   const heading = useRef<HTMLHeadingElement>(null);
   const { tags, tag, featured, type, sort, selected, visible } = catalogState(search, projects, lang);
   const words = copy[lang];
+  const selectedId = selected?.id;
+
+  useEffect(() => {
+    if (status !== 'loading') analytics.view(selectedId ? { kind: 'project', id: selectedId } : { kind: 'catalog' });
+  }, [status, selectedId]);
 
   useEffect(() => {
     const onPop = () => { setSearch(location.search); setLang(readSiteLanguage()); };
@@ -208,10 +225,15 @@ export function Laboratory({ status, projects = emptyProjects }: { status: 'load
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
-    if (url.href === location.href) return;
+    if (url.href === location.href) return false;
     if (mode === 'replace') history.replaceState(state, '', url);
     else history.pushState(state, '', url);
     setSearch(url.search);
+    return true;
+  }
+
+  function applyFilter(type: 'featured' | 'type' | 'tag', value: string) {
+    if (changeParams({ [type]: value })) analytics.goal('filter_apply', { filter_type: type, filter_value: value || 'all' });
   }
 
   function closeProject() {
@@ -231,7 +253,11 @@ export function Laboratory({ status, projects = emptyProjects }: { status: 'load
         <NewTabLink className="world-link" href={`${openWorldPath}?lang=${lang}`}>{words.world} ↗</NewTabLink>
         <div className="language" role="group" aria-label={words.language}>
           {(['ru', 'en'] as const).map(value => <button key={value} type="button" lang={value} aria-pressed={lang === value}
-            onClick={() => { setLang(value); changeParams({ lang: value }, 'replace', history.state); }}>{value.toUpperCase()}</button>)}
+            onClick={() => {
+              if (value !== lang) analytics.goal('language_change', { language: value === 'ru' ? 'RU' : 'EN' });
+              setLang(value);
+              changeParams({ lang: value }, 'replace', history.state);
+            }}>{value.toUpperCase()}</button>)}
         </div>
       </div>
     </header>
@@ -247,21 +273,25 @@ export function Laboratory({ status, projects = emptyProjects }: { status: 'load
         {status === 'ready' && <>
           <div className="filters" role="group" aria-label={words.filters}>
             <div className="segmented">
-              <button type="button" aria-pressed={!featured} onClick={() => changeParams({ featured: '' })}>{words.all}</button>
-              <button type="button" aria-pressed={featured} onClick={() => changeParams({ featured: 'true' })}>☆ {words.featured}</button>
+              <button type="button" aria-pressed={!featured} onClick={() => applyFilter('featured', '')}>{words.all}</button>
+              <button type="button" aria-pressed={featured} onClick={() => applyFilter('featured', 'true')}>☆ {words.featured}</button>
             </div>
-            <select aria-label={words.type} value={type} onChange={event => changeParams({ type: event.target.value })}>
+            <select aria-label={words.type} value={type} onChange={event => applyFilter('type', event.target.value)}>
               <option value="">{words.allTypes}</option>
               {projectTypes.map(item => <option key={item} value={item}>{words.types[item]}</option>)}
             </select>
-            <select aria-label={words.tag} value={tag} onChange={event => changeParams({ tag: event.target.value })}>
+            <select aria-label={words.tag} value={tag} onChange={event => applyFilter('tag', event.target.value)}>
               <option value="">{words.allTags}</option>
               {tags.map(item => <option key={item} value={item}>{tagText(item, lang)}</option>)}
             </select>
             <select aria-label={words.sort} value={sort} onChange={event => changeParams({ sort: event.target.value === 'recommended' ? '' : event.target.value })}>
               {projectSorts.map(item => <option key={item} value={item}>{words.sorts[item]}</option>)}
             </select>
-            {(featured || tag || type || sort !== 'recommended') && <button type="button" onClick={() => changeParams({ featured: '', tag: '', type: '', sort: '' })}>{words.reset}</button>}
+            {(featured || tag || type || sort !== 'recommended') && <button type="button" onClick={() => {
+              if (changeParams({ featured: '', tag: '', type: '', sort: '' })) {
+                analytics.goal('filter_apply', { filter_type: 'reset', filter_value: 'all' });
+              }
+            }}>{words.reset}</button>}
           </div>
           {visible.length === 0 ? <p className="status">{words.empty}</p> : <div className="project-grid">
             {visible.map((project, index) => <article className="project-card" key={project.id}>
@@ -297,6 +327,7 @@ export function Laboratory({ status, projects = emptyProjects }: { status: 'load
         </nav>
       </div>
     </footer>
+    <AnalyticsPrivacy lang={lang} />
     {selected && <ProjectDetails key={selected.id} project={selected} lang={lang} close={closeProject} />}
   </>;
 }

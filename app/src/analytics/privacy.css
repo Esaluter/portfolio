@@ -1,0 +1,14 @@
+.analytics-privacy { font: normal .875rem/1.5 system-ui, sans-serif; color: #f3f1ed; }
+.analytics-privacy-corner { position: fixed; bottom: .75rem; right: .75rem; z-index: 30; width: min(23rem, calc(100% - 1.5rem)); text-align: right; pointer-events: none; }
+.analytics-privacy-inline { margin-top: .75rem; }
+.analytics-notice, .analytics-policy { background: #222; border: 1px solid #67574b; border-radius: 6px; padding: .8rem; text-align: left; color: #f3f1ed; pointer-events: auto; }
+.analytics-notice p { margin: 0 0 .65rem; }
+.analytics-policy { width: min(34rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1rem; font: inherit; }
+.analytics-policy h2 { margin: 0; font-size: 1.2rem; }
+.analytics-policy::backdrop { background: #12100ed9; }
+.analytics-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.analytics-privacy button { font: inherit; min-height: 2rem; padding: .25rem .65rem; border: 1px solid #67574b; border-radius: 4px; color: #f3f1ed; background: #2a2724; cursor: pointer; }
+.analytics-privacy a { color: #ffc896; }
+.analytics-privacy button:focus-visible, .analytics-privacy a:focus-visible { outline: 2px solid #ffc896; outline-offset: 2px; }
+.analytics-privacy .analytics-settings { margin-top: .35rem; pointer-events: auto; }
+.world-foundation-shell:has(.mobile-recommendation) .analytics-privacy-corner { bottom: 5rem; }
